@@ -17,12 +17,30 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
 import { RelatedPosts } from '@/components/blog/RelatedPosts'
 import type { BlogCardItem } from '@/components/blog/BlogCard'
-import { BLOG_IMAGE } from '@/lib/images'
+import { BLOG_IMAGE, imgAlt } from '@/lib/images'
 import type { Locale } from '@/i18n/routing'
 
 type Params = Promise<{ locale: string; slug: string }>
 
 export const revalidate = 3600
+
+/* Prebuild all blog posts at build time — see the note in
+ * [category]/[slug]/page.tsx (QA-LORG-001/006: on-demand renders under light
+ * concurrent load exhausted the shared Supabase pooler and 500'd). */
+export async function generateStaticParams() {
+  assertDb()
+  const payload = await getPayload()
+  const result = await payload.find({
+    collection: 'blog-posts',
+    locale: 'vi',
+    limit: 200,
+    depth: 0,
+    sort: 'slug',
+  })
+  return result.docs
+    .filter((d: any) => typeof d.slug === 'string' && d.slug)
+    .map((d: any) => ({ slug: d.slug as string }))
+}
 
 const CATEGORY_LABEL_KEYS: Record<string, string> = {
   commentary: 'blog.filterCommentary',
@@ -110,7 +128,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     p.featuredImage && typeof p.featuredImage === 'object' && p.featuredImage.url
       ? { url: p.featuredImage.url, alt: p.featuredImage.alt }
       : fallbackBlog
-        ? { url: fallbackBlog.src, alt: fallbackBlog.alt }
+        ? { url: fallbackBlog.src, alt: imgAlt(fallbackBlog, locale) }
         : null
 
   const relatedRaw = await loadRelated(locale, p.category, slug)
@@ -125,7 +143,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       categoryLabel: t(CATEGORY_LABEL_KEYS[d.category] ?? 'blog.filterCommentary'),
       publishedAt: d.publishedAt,
       readingTimeMin: d.readingTimeMin,
-      featuredImage: fallback ? { url: fallback.src, alt: fallback.alt } : null,
+      featuredImage: fallback ? { url: fallback.src, alt: imgAlt(fallback, locale) } : null,
     }
   })
 

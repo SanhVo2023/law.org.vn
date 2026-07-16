@@ -13,7 +13,7 @@ import { RecentUpdatesTeaser } from '@/components/home/RecentUpdatesTeaser'
 import { PrincipleBand } from '@/components/home/PrincipleBand'
 import { SectionFadeUp } from '@/components/animation/SectionFadeUp'
 import { Ornament } from '@/components/ui/Ornament'
-import { CLUSTER_HERO, ARTICLE_IMAGE } from '@/lib/images'
+import { CLUSTER_HERO, ARTICLE_IMAGE, imgAlt } from '@/lib/images'
 
 type Params = Promise<{ locale: string }>
 
@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { locale } = await params
   const t = await getTranslations({ locale })
   return buildPageMetadata({
-    title: t('site.name') + ' — ' + t('site.tagline'),
+    // Tagline only — the layout title template appends "| law.org.vn", so
+    // including the site name here duplicated it ("law.org.vn — … | law.org.vn").
+    title: t('site.tagline'),
     description: t('home.heroLead'),
     path: '/',
     locale,
@@ -98,7 +100,7 @@ export default async function HomePage({ params }: { params: Params }) {
       clusterLabel: t(`nav.${catKey}`),
       updatedDate: d.updatedDate,
       isDraft: d.status === 'draft',
-      image: img ? { src: img.src, alt: img.alt } : undefined,
+      image: img ? { src: img.src, alt: imgAlt(img, locale) } : undefined,
     }
   })
   featured.sort((a, b) => FEATURED_SLUGS.indexOf(a.slug) - FEATURED_SLUGS.indexOf(b.slug))
@@ -110,7 +112,7 @@ export default async function HomePage({ params }: { params: Params }) {
       label: t(`nav.${c.nameKey}`),
       description: CLUSTER_DESCRIPTIONS[c.slug][lng],
       count: CLUSTER_COUNTS[c.slug] ?? 0,
-      image: img ? { src: img.src, alt: img.alt } : undefined,
+      image: img ? { src: img.src, alt: imgAlt(img, locale) } : undefined,
     }
   })
 

@@ -20,13 +20,38 @@ import { CitationBlock } from '@/components/article/CitationBlock'
 import { UpdatedBadge } from '@/components/article/UpdatedBadge'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
-import { ARTICLE_IMAGE, CLUSTER_HERO } from '@/lib/images'
+import { ARTICLE_IMAGE, CLUSTER_HERO, imgAlt } from '@/lib/images'
 import Image from 'next/image'
 import type { Locale } from '@/i18n/routing'
 
 type Params = Promise<{ locale: string; category: string; slug: string }>
 
 export const revalidate = 3600
+
+/* Prebuild every article page at build time (slugs are shared across locales, so
+ * one query covers both). Without this, every article was rendered on demand at
+ * first hit — a crawl over ~150 URLs at 8-concurrent opened enough parallel
+ * lambdas × pg pools to exhaust the shared Supabase Session Pooler and return
+ * 500s (QA-LORG-001/006). Prebuilt pages are served from the ISR cache with no
+ * DB connection at runtime. Unknown slugs still render on demand (dynamicParams
+ * stays true) and genuinely-missing docs remain 404 via notFound(). */
+export async function generateStaticParams() {
+  assertDb()
+  const payload = await getPayload()
+  const result = await payload.find({
+    collection: 'articles',
+    locale: 'vi',
+    limit: 500,
+    depth: 1,
+    sort: 'slug',
+  })
+  return result.docs
+    .map((a: any) => {
+      const category = typeof a.category === 'object' ? a.category?.slug : a.category
+      return category && a.slug ? { category: String(category), slug: String(a.slug) } : null
+    })
+    .filter((p): p is { category: string; slug: string } => p !== null)
+}
 
 async function loadArticle(locale: string, category: string, slug: string) {
   assertDb()
@@ -147,7 +172,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
         {ARTICLE_IMAGE[slug] ? (
           <Image
             src={ARTICLE_IMAGE[slug].src}
-            alt={ARTICLE_IMAGE[slug].alt}
+            alt={imgAlt(ARTICLE_IMAGE[slug], locale)}
             fill
             priority
             sizes="100vw"
@@ -156,7 +181,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
         ) : CLUSTER_HERO[category] ? (
           <Image
             src={CLUSTER_HERO[category].src}
-            alt={CLUSTER_HERO[category].alt}
+            alt={imgAlt(CLUSTER_HERO[category], locale)}
             fill
             priority
             sizes="100vw"

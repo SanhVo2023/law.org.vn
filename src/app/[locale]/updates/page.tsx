@@ -6,6 +6,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
 import { UpdatesList } from '@/components/updates/UpdatesList'
 import { LEGAL_UPDATES } from '@/lib/updates'
+import { formatEntryDate } from '@/lib/format'
 
 type Params = Promise<{ locale: string }>
 
@@ -29,9 +30,13 @@ export default async function UpdatesPage({ params }: { params: Params }) {
   const lng: 'vi' | 'en' = locale === 'en' ? 'en' : 'vi'
 
   const crumbs = [{ label: t('nav.home'), href: '/' }, { label: t('nav.updates') }]
-  const lastSync = new Date(
+  // formatEntryDate renders dd/MM/yyyy on vi — the previous month-long form
+  // produced the anglicized "25 tháng 4, 2026" (comma) flagged in QA-LORG-040.
+  const lastSync = formatEntryDate(
     LEGAL_UPDATES.reduce((acc, u) => (u.issuedDate > acc ? u.issuedDate : acc), '2000-01-01'),
-  ).toLocaleDateString(lng === 'vi' ? 'vi-VN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+    lng,
+    { withDay: true },
+  )
 
   return (
     <>

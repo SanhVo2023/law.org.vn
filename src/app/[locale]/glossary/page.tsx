@@ -8,5 +8,7 @@ export default async function GlossaryRedirect({
   params: Promise<{ locale: string }>
 }) {
   const { locale } = await params
-  redirect(`/${locale}/updates`)
+  // vi is unprefixed under localePrefix 'as-needed' — redirecting to /vi/updates
+  // would chain a second 308 through the middleware.
+  redirect(locale === 'vi' ? '/updates' : `/${locale}/updates`)
 }

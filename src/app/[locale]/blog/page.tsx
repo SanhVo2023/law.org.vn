@@ -8,9 +8,8 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
 import { BlogList } from '@/components/blog/BlogList'
 import type { BlogCardItem } from '@/components/blog/BlogCard'
-import { BLOG_IMAGE } from '@/lib/images'
+import { BLOG_IMAGE, imgAlt } from '@/lib/images'
 import type { Locale } from '@/i18n/routing'
-import { Link } from '@/i18n/navigation'
 
 type Params = Promise<{ locale: string }>
 
@@ -57,7 +56,7 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
       d.featuredImage && typeof d.featuredImage === 'object' && d.featuredImage.url
         ? { url: d.featuredImage.url as string, alt: (d.featuredImage.alt ?? null) as string | null }
         : fallback
-          ? { url: fallback.src, alt: fallback.alt }
+          ? { url: fallback.src, alt: imgAlt(fallback, locale) }
           : null
     return {
       id: d.id,
@@ -102,15 +101,20 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
             </p>
             <div aria-hidden className="mt-8 h-[2px] w-16 bg-[var(--color-gold-500)]" />
             <p className="mt-6">
-              <Link
-                href="/blog/feed.xml"
+              {/* Plain <a>, NOT next/link: the feed is a route handler, and Link
+                  prefetching fired RSC-flight requests at it (…feed.xml?_rsc=…)
+                  that surfaced as 500s in the console (QA-LORG-014). The locale
+                  prefix is explicit because the middleware matcher skips dotted
+                  paths, so an unprefixed /blog/feed.xml would never be rewritten. */}
+              <a
+                href={`/${locale === 'en' ? 'en' : 'vi'}/blog/feed.xml`}
                 className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[var(--fg-muted)] hover:text-[var(--color-gold-500)] transition"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path d="M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14M6 18a1 1 0 1 0 2 0 1 1 0 0 0-2 0Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
                 </svg>
                 {t('blog.rssFeed')}
-              </Link>
+              </a>
             </p>
           </div>
         </div>

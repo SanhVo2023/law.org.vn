@@ -34,6 +34,14 @@ export async function POST(req: Request) {
   for (const p of paths) {
     revalidatePath(p)
     revalidated.push(p)
+    // Vietnamese pages are cached under their internal /vi/… route (next-intl
+    // localePrefix 'as-needed' serves them unprefixed via a middleware rewrite),
+    // so refresh that cache key too for unprefixed paths.
+    if (!p.startsWith('/en/') && p !== '/en' && !p.startsWith('/vi/')) {
+      const viPath = p === '/' ? '/vi' : `/vi${p}`
+      revalidatePath(viPath)
+      revalidated.push(viPath)
+    }
   }
 
   return NextResponse.json({ revalidated, timestamp: new Date().toISOString() })

@@ -8,6 +8,14 @@ type ImageEntry = {
   width: number
   height: number
   alt: string
+  /** Vietnamese alt text for vi-locale pages (QA-LORG-057/058: screen readers on
+   *  vi routes were announcing English alts). Falls back to `alt` when absent. */
+  altVi?: string
+}
+
+/** Locale-aware alt lookup — use everywhere an ImageEntry alt reaches an <img>. */
+export function imgAlt(entry: { alt: string; altVi?: string }, locale: string): string {
+  return locale === 'en' ? entry.alt : (entry.altVi ?? entry.alt)
 }
 
 export const images = {
@@ -17,18 +25,21 @@ export const images = {
     width: 1920,
     height: 1080,
     alt: 'Vietnamese courthouse façade — institutional gravitas',
+    altVi: 'Mặt tiền tòa án Việt Nam — vẻ trang nghiêm định chế',
   },
   heroCourtStructure: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-court-structure-390c1946.webp',
     width: 1600,
     height: 900,
     alt: 'Empty Vietnamese courtroom bench — court structure',
+    altVi: 'Bục xét xử trống trong phòng xử án — cơ cấu tòa án',
   },
   heroLegalSystem: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-legal-system-41b500f7.webp',
     width: 1600,
     height: 900,
     alt: 'Stacked Vietnamese law books — legal system overview',
+    altVi: 'Chồng sách luật Việt Nam — tổng quan hệ thống pháp luật',
   },
   ogDefault: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/og/og-default-1c1b0917.webp',
@@ -91,36 +102,42 @@ export const images = {
     width: 1600,
     height: 900,
     alt: 'National Assembly chamber — Vietnamese legal system',
+    altVi: 'Phòng họp Quốc hội — cụm Hệ thống pháp luật',
   },
   heroClusterCourtSystem: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-cluster-court-system-2d944f92.webp',
     width: 1600,
     height: 900,
     alt: 'Vietnamese courtroom bench — court system cluster',
+    altVi: 'Bục xét xử phòng xử án Việt Nam — cụm Hệ thống tòa án',
   },
   heroClusterLitigation: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-cluster-litigation-133c6914.webp',
     width: 1600,
     height: 900,
     alt: 'Bound legal files on a desk — litigation cluster',
+    altVi: 'Hồ sơ pháp lý đóng tập trên bàn làm việc — cụm Tố tụng',
   },
   heroClusterRights: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-cluster-rights-122b2f8e.webp',
     width: 1600,
     height: 900,
     alt: 'Vietnamese Constitution book — rights cluster',
+    altVi: 'Cuốn Hiến pháp Việt Nam — cụm Quyền công dân',
   },
   heroClusterTerminology: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-cluster-terminology-9714da42.webp',
     width: 1600,
     height: 900,
     alt: 'Vietnamese legal dictionary — terminology cluster',
+    altVi: 'Từ điển pháp lý Việt Nam — cụm Thuật ngữ',
   },
   heroClusterFaq: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/hero/hero-cluster-faq-9be638c0.webp',
     width: 1600,
     height: 900,
     alt: 'Hand-bound legal codex — FAQ cluster',
+    altVi: 'Bộ sách luật đóng tay — cụm Câu hỏi thường gặp',
   },
 
   // (Cluster glyphs removed 2026-05-19 — replaced by inline SVG glyphs in
@@ -132,48 +149,56 @@ export const images = {
     width: 1200,
     height: 900,
     alt: 'Vietnamese Constitution document with gold seal',
+    altVi: 'Văn bản Hiến pháp Việt Nam với con dấu vàng',
   },
   articleSupremePeoplesCourt: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-supreme-peoples-court-3340c41b.webp',
     width: 1200,
     height: 900,
     alt: 'Supreme People\'s Court Hanoi facade',
+    altVi: 'Mặt tiền trụ sở Tòa án nhân dân tối cao tại Hà Nội',
   },
   articleCivilProcedureOverview: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-civil-procedure-overview-adfa5ec8.webp',
     width: 1200,
     height: 900,
     alt: 'Court bench from petitioner\'s perspective',
+    altVi: 'Bục xét xử nhìn từ vị trí đương sự',
   },
   articlePropertyRights: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-property-rights-0288eb1e.webp',
     width: 1200,
     height: 900,
     alt: 'Land-use rights certificate detail',
+    altVi: 'Chi tiết giấy chứng nhận quyền sử dụng đất',
   },
   articleWhenToHireLawyer: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-when-to-hire-lawyer-3e2c2acb.webp',
     width: 1200,
     height: 900,
     alt: 'Lawyer-client meeting silhouette',
+    altVi: 'Bóng dáng buổi làm việc giữa luật sư và khách hàng',
   },
   articleCivilMediation: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-civil-mediation-a3ba3905.webp',
     width: 1200,
     height: 900,
     alt: 'Mediation handshake across table',
+    altVi: 'Cái bắt tay hòa giải qua bàn làm việc',
   },
   articleStatutesOfLimitation: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-statutes-of-limitation-39bbe03c.webp',
     width: 1200,
     height: 900,
     alt: 'Hourglass on legal document',
+    altVi: 'Đồng hồ cát đặt trên văn bản pháp lý',
   },
   articleNotarization: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/article-notarization-22b5e3df.webp',
     width: 1200,
     height: 900,
     alt: 'Notary wax seal on parchment',
+    altVi: 'Dấu sáp công chứng trên giấy da',
   },
 
   // Decoratives (4)
@@ -211,48 +236,56 @@ export const images = {
     width: 1600,
     height: 900,
     alt: 'Open Vietnamese legal document on a dark wood desk under a brass lamp',
+    altVi: 'Văn bản pháp luật Việt Nam mở trên bàn gỗ sẫm dưới ánh đèn đồng',
   },
   blogPdplSaas: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-pdpl-saas-eb4440f9.webp',
     width: 1600,
     height: 900,
     alt: 'Server-room corridor with subtle Vietnamese ornamental motifs',
+    altVi: 'Hành lang phòng máy chủ với họa tiết trang trí Việt Nam',
   },
   blogCivilCodeShifts: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-civil-code-shifts-613d4886.webp',
     width: 1600,
     height: 900,
     alt: 'Two volumes of the Vietnamese Civil Code on a dark library shelf',
+    altVi: 'Hai tập Bộ luật Dân sự Việt Nam trên kệ thư viện gỗ sẫm',
   },
   blogSeverance: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-severance-dd1db20c.webp',
     width: 1600,
     height: 900,
     alt: 'Empty office chair beside a desk with a folded envelope at golden hour',
+    altVi: 'Ghế văn phòng trống cạnh bàn làm việc với phong bì gấp lúc chiều muộn',
   },
   blogLimitations: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-limitations-8ca5b2a3.webp',
     width: 1600,
     height: 900,
     alt: 'Hourglass on a stack of legal files in dramatic chiaroscuro',
+    altVi: 'Đồng hồ cát trên chồng hồ sơ pháp lý',
   },
   blogNotarisation: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-notarisation-b92ccc24.webp',
     width: 1600,
     height: 900,
     alt: 'Brass notary stamp pressed into red wax on parchment',
+    altVi: 'Con dấu công chứng bằng đồng đóng trên sáp đỏ',
   },
   blogCourtVerdict: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-court-verdict-d81570e2.webp',
     width: 1600,
     height: 900,
     alt: "Empty Vietnamese courtroom from petitioner's perspective",
+    altVi: 'Phòng xử án Việt Nam trống nhìn từ vị trí đương sự',
   },
   blogForeignInvestment: {
     src: 'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/content/blog-foreign-investment-f8a99531.webp',
     width: 1600,
     height: 900,
     alt: 'Modern administrative service hall in Hanoi',
+    altVi: 'Sảnh dịch vụ hành chính hiện đại tại Hà Nội',
   },
 } satisfies Record<string, ImageEntry>
 

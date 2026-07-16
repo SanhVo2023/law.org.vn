@@ -24,37 +24,55 @@ export const CLUSTER_HINTS: Record<string, { vi: string; en: string }> = {
 
 // =========================================================================
 // Apolo Lawyers — Official contact (post-2025 administrative-merger SSOT)
-// Source of truth: CSV review row 9 (Mr Hien 2026-05-17). Verbatim.
-// Notes:
-//  - Full "Thành phố Hồ Chí Minh" form (no "TP." abbreviation)
-//  - Three phones on both locales (main office + branch direct line + call center)
-//  - East Saigon branch NOT surfaced on this site (deferred to parent brand site)
-//  - Hotline removed from EN footer per the new spec
+// Source of truth: workspace-root `address.txt` (refined 17/5/2026) — VERBATIM,
+// kept in sync with shared-assets/site-constants/apolo.ts. QA 2026-07-15
+// (QA-LORG-013/022/060) fixes:
+//  - Head office carries exactly TWO phones: (028) 66.701.709 + 0903.419.479.
+//    The East Saigon branch line (028) 35.059.349 is no longer mixed into the
+//    head-office phone row — it renders in its own labeled branch block below.
+//  - Company name is the verbatim COMPANY_NAME_VN (no "Là Tổ chức Hành nghề…"
+//    paraphrase).
+//  - Full "Thành phố Hồ Chí Minh" form (no "TP." abbreviation).
 // =========================================================================
+
+export interface ContactBranch {
+  name: string
+  addressLine: string
+  phones: ReadonlyArray<{ label: string; tel: string }>
+}
 
 export const CONTACT_VN = {
   companyName:
-    'Công ty Luật Apolo Lawyers, Là Tổ chức Hành nghề Luật sư thuộc Đoàn Luật sư Thành phố Hồ Chí Minh, trực thuộc Liên đoàn Luật sư Việt Nam',
+    'Công ty Luật Apolo Lawyers, thuộc Đoàn Luật sư Thành phố Hồ Chí Minh, trực thuộc Liên đoàn Luật sư Việt Nam',
   shortName: 'Công ty Luật Apolo Lawyers',
   addressLine: '108 Trần Đình Xu, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh',
   phones: [
     { label: '(028) 66.701.709', tel: '+842866701709' },
-    { label: '(028) 35.059.349', tel: '+842835059349' },
     { label: '0903.419.479', tel: '+84903419479' },
   ],
+  branch: {
+    name: 'Chi nhánh Đông Sài Gòn - Công ty Luật Apolo Lawyers',
+    addressLine: 'Tầng 9, Tòa nhà K&M, 33 Ung Văn Khiêm, Phường Thạnh Mỹ Tây, Thành phố Hồ Chí Minh',
+    phones: [{ label: '(028) 35.059.349', tel: '+842835059349' }],
+  } satisfies ContactBranch,
   email: 'contact@apolo.com.vn',
 } as const
 
 export const CONTACT_EN = {
   companyName:
-    'APOLO LAWYERS - Solicitors & Litigators, a law practice organization affiliated with the Ho Chi Minh City Bar Association under the Vietnam Bar Federation',
+    'APOLO LAWYERS - Solicitors & Litigators, a law practice organization belonging to the Ho Chi Minh City Bar Association, under the Vietnam Bar Federation',
   shortName: 'APOLO LAWYERS - Solicitors & Litigators',
   addressLine: '108 Tran Dinh Xu Street, Cau Ong Lanh Ward, Ho Chi Minh City, Vietnam',
   phones: [
     { label: '(+8428) 66.701.709', tel: '+842866701709' },
-    { label: '(+8428) 35 059 349', tel: '+842835059349' },
     { label: '(+84) 903.419.479', tel: '+84903419479' },
   ],
+  branch: {
+    name: 'EAST SAI GON BRANCH - APOLO LAWYERS LAWFIRM',
+    addressLine:
+      '9th/F, Tower K&M Building, 33 Ung Van Khiem Street, Thanh My Tay Ward, Ho Chi Minh City, Vietnam',
+    phones: [{ label: '(+8428) 35.059.349', tel: '+842835059349' }],
+  } satisfies ContactBranch,
   email: 'contact@apolo.com.vn',
 } as const
 

@@ -1,7 +1,6 @@
 import { Link } from '@/i18n/navigation'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { CATEGORIES, CONTACT_VN, CONTACT_EN, getEcosystemLinks } from '@/lib/site'
-import { Ornament } from '@/components/ui/Ornament'
 import { LEGAL_UPDATES, getTypeLabel } from '@/lib/updates'
 import { getPayload } from '@/lib/payload'
 import type { Locale } from '@/i18n/routing'
@@ -87,13 +86,12 @@ export async function SiteFooter() {
     : contact.phones
 
   return (
-    <footer className="no-print mt-20 border-t border-[var(--rule)] bg-[var(--surface-deep)]">
+    <footer className="no-print mt-12 border-t border-[var(--rule)] bg-[var(--surface-deep)]">
+      {/* No <Ornament/> here: every page already closes with its own star-rule
+          divider, so the footer rendering a second one produced a doubled
+          ornament with a dead band between them (QA-LORG-048/050). */}
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-16">
-        <div className="py-2">
-          <Ornament />
-        </div>
-
-        <div className="mt-10 grid gap-12 md:grid-cols-12">
+        <div className="grid gap-12 md:grid-cols-12">
           <section className="md:col-span-4">
             <p className="font-heading text-2xl font-bold leading-tight">
               law<span className="text-[var(--color-gold-500)]">.</span>org<span className="text-[var(--color-gold-500)]">.</span>vn
@@ -244,6 +242,40 @@ export async function SiteFooter() {
                 {email}
               </a>
             </div>
+
+            {/* East Saigon branch — its own labeled block per address.txt
+                (QA-LORG-060): the branch line (028) 35.059.349 must not sit
+                unlabeled between the head-office numbers. */}
+            <div className="sm:col-span-2 mt-1 border-t border-[var(--rule)] pt-4">
+              <p className="text-[0.65rem] uppercase tracking-[0.18em] font-semibold text-[var(--fg-muted)]">
+                {contact.branch.name}
+              </p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div className="flex items-start gap-2.5">
+                  <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                    <PinIcon />
+                  </span>
+                  <span className="leading-relaxed text-[var(--fg)]">{contact.branch.addressLine}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                    <PhoneIcon />
+                  </span>
+                  <span className="leading-relaxed">
+                    {contact.branch.phones.map((p, i) => (
+                      <span key={p.tel} className="whitespace-nowrap">
+                        <a href={`tel:${p.tel}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
+                          {p.label}
+                        </a>
+                        {i < contact.branch.phones.length - 1 ? (
+                          <span className="ml-1.5 text-[var(--fg-muted)]">·</span>
+                        ) : null}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </div>
+            </div>
           </address>
         </div>
       </div>
@@ -251,7 +283,13 @@ export async function SiteFooter() {
       <div className="border-t border-[var(--rule)]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 md:px-6 py-5 text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)] md:flex-row md:items-center md:justify-between">
           <span>{copyright}</span>
-          <span>Edition 2026.04 · Last reviewed {new Date().toISOString().slice(0, 10)}</span>
+          {/* Localized (QA-LORG-054/056): the English "Edition … Last reviewed …"
+              string used to appear verbatim in the Vietnamese footer. */}
+          <span>
+            {isEn
+              ? `Edition 2026.04 · Last reviewed ${new Date().toISOString().slice(0, 10)}`
+              : `Ấn bản 2026.04 · Rà soát lần cuối ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`}
+          </span>
         </div>
       </div>
     </footer>

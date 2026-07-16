@@ -28,6 +28,13 @@ export function UpdatesList({ locale, labels }: UpdatesListProps) {
       if (typeFilter !== 'all' && u.type !== typeFilter) return false
       return true
     })
+      // Strictly newest-first by publication date, secondary key document number
+      // descending — the raw file order broke ordering at the tail (QA-LORG-059).
+      .sort((a, b) =>
+        a.issuedDate === b.issuedDate
+          ? b.number.localeCompare(a.number, 'vi', { numeric: true })
+          : b.issuedDate.localeCompare(a.issuedDate),
+      )
   }, [areaFilter, typeFilter])
 
   const formatDate = (date: string) => formatEntryDate(date, locale, { withDay: true })
@@ -158,7 +165,10 @@ function UpdateRow({
             </div>
             <div className="md:col-span-2">
               <dt className="text-[0.6rem]">{labels.issuingBody}</dt>
-              <dd className="text-[var(--fg)] truncate">{update.issuingBody[locale]}</dd>
+              {/* Wraps instead of truncating — single-line ellipsis was cutting
+                  issuing-authority names on mobile ("THỦ TƯỚNG CHÍNH…",
+                  QA-LORG-051). */}
+              <dd className="text-[var(--fg)] break-words">{update.issuingBody[locale]}</dd>
             </div>
           </dl>
           {update.sourceUrl ? (

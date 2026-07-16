@@ -183,7 +183,12 @@ export default buildConfig({
       // Next's default (cores−1) workers × 2 that overran the pool on Vercel.
       max: 2,
       idleTimeoutMillis: 3000,
-      connectionTimeoutMillis: 15000,
+      // 8s (was 15s) — when the SHARED Session Pooler is saturated, waiting the
+      // full 15s just held page renders open (and their lambda slots) longer,
+      // amplifying the pile-up QA saw as 500s under 8-concurrent load
+      // (QA-LORG-001/006). Content pages are now prebuilt/ISR-cached, so a
+      // runtime connection is the exception; fail fast when the pooler is full.
+      connectionTimeoutMillis: 8000,
     },
   }),
 

@@ -10,7 +10,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
-import { CLUSTER_HERO } from '@/lib/images'
+import { CLUSTER_HERO, imgAlt } from '@/lib/images'
 import { CLUSTER_GLYPHS } from '@/components/home/ClusterGlyphs'
 import Image from 'next/image'
 import type { Locale } from '@/i18n/routing'
@@ -115,7 +115,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         {CLUSTER_HERO[category] && (
           <Image
             src={CLUSTER_HERO[category].src}
-            alt={CLUSTER_HERO[category].alt}
+            alt={imgAlt(CLUSTER_HERO[category], locale)}
             fill
             priority
             sizes="100vw"
