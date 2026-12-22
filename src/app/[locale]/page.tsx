@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getPayload } from '@/lib/payload'
 import { assertDb } from '@/lib/db-check'
-import { CATEGORIES } from '@/lib/site'
+import { CATEGORIES, CLUSTER_INTROS } from '@/lib/site'
 import type { Locale } from '@/i18n/routing'
 import { buildPageMetadata, buildBreadcrumbJsonLd } from '@/lib/metadata'
 import { JsonLd } from '@/components/JsonLd'
@@ -34,32 +34,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   })
 }
 
-const CLUSTER_DESCRIPTIONS: Record<string, { vi: string; en: string }> = {
-  'legal-system': {
-    vi: 'Hiến pháp, luật, bộ luật, nghị định, thông tư, nghị quyết — kiến trúc nguồn pháp luật Việt Nam.',
-    en: 'Constitution, laws, codes, decrees, circulars, resolutions — the structural backbone of Vietnamese law.',
-  },
-  'court-system': {
-    vi: 'Tòa án nhân dân tối cao, cấp tỉnh, khu vực và các tòa chuyên trách theo Luật số 81/2025/QH15.',
-    en: "Supreme, provincial, regional and specialized people's courts under Law No. 81/2025/QH15.",
-  },
-  litigation: {
-    vi: 'Tố tụng dân sự, hình sự, hành chính, lao động, thương mại — từ khởi kiện đến phúc thẩm, giám đốc thẩm.',
-    en: 'Civil, criminal, administrative, labour, and commercial procedure — from filing through appeal and supervisory review.',
-  },
-  rights: {
-    vi: 'Một số quyền, nghĩa vụ và thủ tục pháp lý phổ biến của công dân theo pháp luật Việt Nam.',
-    en: 'Selected rights, obligations, and common legal procedures for citizens under Vietnamese law.',
-  },
-  terminology: {
-    vi: 'Tám cụm thuật ngữ: dân sự, hình sự, doanh nghiệp, đất đai, hôn nhân gia đình, lao động, thương mại, hành chính.',
-    en: 'Eight core terminology clusters: civil, criminal, corporate, land, family, labor, commercial, administrative.',
-  },
-  faq: {
-    vi: 'Khi nào cần luật sư, chi phí khởi kiện, thời hiệu, tạm giữ, trợ giúp pháp lý, công chứng.',
-    en: 'When to hire counsel, litigation costs, statutes of limitation, detention, legal aid, notarization.',
-  },
-}
+// Home knowledge-map cards use Mr Hiển's cluster introductions (src/lib/site.ts).
 
 // Topic counts are what a reader can open today (published entries), not the
 // July plan of 46 entries: every entry is a draft under review until the owner
@@ -110,7 +85,7 @@ export default async function HomePage({ params }: { params: Params }) {
     return {
       slug: c.slug,
       label: t(`nav.${c.nameKey}`),
-      description: CLUSTER_DESCRIPTIONS[c.slug][lng],
+      description: (CLUSTER_INTROS[c.slug].card ?? CLUSTER_INTROS[c.slug])[lng],
       count: counts.byCategory[c.slug] ?? 0,
       image: img ? { src: img.src, alt: imgAlt(img, locale) } : undefined,
     }
@@ -217,13 +192,13 @@ export default async function HomePage({ params }: { params: Params }) {
         eyebrow={lng === 'vi' ? 'Nguyên tắc biên soạn' : 'Editorial principle'}
         statement={
           lng === 'vi'
-            ? 'Mọi nội dung đều dựa trên văn bản pháp luật và nguồn chính thức của Nhà nước.'
-            : 'Every entry is grounded in statutory text and official state sources.'
+            ? 'Nội dung được biên soạn dựa trên văn bản pháp luật và nguồn chính thức của Nhà nước.'
+            : 'Content is prepared on the basis of legal texts and official state sources.'
         }
         attribution={
           lng === 'vi'
-            ? 'Mỗi mục được rà soát, dẫn chiếu điều luật và ghi rõ ngày cập nhật — để tra cứu và hiểu, không thay cho tư vấn pháp lý.'
-            : 'Each entry is reviewed, cites the governing provisions, and is dated — for look-up and understanding, not as legal advice.'
+            ? 'Các mục được rà soát chuyên môn trước khi đăng tải và ghi rõ ngày cập nhật. Nội dung chỉ có giá trị tham khảo, không thay thế cho ý kiến tư vấn pháp lý.'
+            : 'Entries are reviewed before they are published and show the date of their last update. The content is for reference only and does not replace legal advice.'
         }
       />
 

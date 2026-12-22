@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       template: '%s | law.org.vn',
     },
     description: vi
-      ? 'law.org.vn — bộ tri thức pháp luật phi lợi nhuận, giải thích hệ thống pháp luật, tòa án và thủ tục tố tụng của Việt Nam.'
-      : 'law.org.vn — an encyclopedic, non-commercial knowledge portal explaining Vietnam\'s legal system, courts, and procedures.',
+      ? 'Bộ tri thức pháp luật song ngữ Việt - Anh, trình bày rõ ràng và có hệ thống về Hiến pháp, tòa án, tố tụng và hệ thống pháp luật Việt Nam.'
+      : 'A bilingual Vietnamese English legal knowledge base, providing a clear and systematic overview of Vietnam’s Constitution, courts, litigation procedures and legal system.',
   }
 }
 

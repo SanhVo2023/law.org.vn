@@ -16,9 +16,9 @@
     "about": "About"
   },
   "home": {
-    "heroEyebrow": "Bilingual · Systematic · Non-profit",
+    "heroEyebrow": "Bilingual · Systematic",
     "heroTitle": "Understand Vietnamese law accurately",
-    "heroLead": "Look up Vietnam's Constitution, courts, litigation and citizen rights — written to be understood, not a substitute for legal advice.",
+    "heroLead": "A bilingual Vietnamese English legal knowledge base, providing a clear and systematic overview of Vietnam’s Constitution, courts, litigation procedures and legal system.",
     "exploreCta": "Browse the knowledge base",
     "categoriesTitle": "Knowledge map",
     "featuredTitle": "Foundational entries",
@@ -73,7 +73,7 @@
   "recentUpdates": {
     "eyebrow": "Recent legal instruments",
     "title": "What was issued this quarter",
-    "lead": "The newest Vietnamese laws, decrees, circulars, and resolutions — titles reproduced verbatim from the official Cổng VBPL (vbpl.vn).",
+    "lead": "This section lists newly issued Vietnamese laws, decrees, circulars and resolutions. Document titles are provided for reference and search purposes.",
     "viewAll": "View all updates"
   },
   "notFound": {

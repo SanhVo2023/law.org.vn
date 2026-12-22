@@ -3,7 +3,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { getPayload } from '@/lib/payload'
 import { assertDb } from '@/lib/db-check'
-import { CATEGORIES } from '@/lib/site'
+import { CATEGORIES, CLUSTER_INTROS } from '@/lib/site'
 import { formatEntryDate, draftLabel } from '@/lib/format'
 import { buildPageMetadata, buildBreadcrumbJsonLd } from '@/lib/metadata'
 import { JsonLd } from '@/components/JsonLd'
@@ -32,41 +32,11 @@ export async function generateMetadata({ params }: { params: Params }) {
   const label = t(`nav.${cat.nameKey}`)
   return buildPageMetadata({
     title: label,
-    description: locale === 'vi'
-      ? `Các bài viết thuộc cụm ${label} trên law.org.vn.`
-      : `Articles in the ${label} cluster on law.org.vn.`,
+    // The cluster's own introduction (sheet 1, item 1: one description per hub).
+    description: CLUSTER_INTROS[category]?.[locale === 'en' ? 'en' : 'vi'] ?? label,
     path: `/${category}`,
     locale,
   })
-}
-
-// One concise sentence per cluster. The global "reference only, not legal
-// advice" caveat lives in the footer — not repeated per cluster.
-const CLUSTER_INTROS: Record<string, { vi: string; en: string }> = {
-  'legal-system': {
-    vi: 'Hiến pháp, luật, bộ luật, nghị định và thông tư — và cách các nguồn luật này vận hành cùng nhau.',
-    en: 'The Constitution, laws, codes, decrees and circulars — and how these sources of law work together.',
-  },
-  'court-system': {
-    vi: 'Cơ cấu, thẩm quyền và vai trò của các cấp tòa án nhân dân theo Luật số 81/2025/QH15.',
-    en: "The structure, jurisdiction and role of the people's courts under Law No. 81/2025/QH15.",
-  },
-  litigation: {
-    vi: 'Thủ tục dân sự, hình sự, hành chính, lao động và thương mại — từ khởi kiện đến giám đốc thẩm.',
-    en: 'Civil, criminal, administrative, labour and commercial procedure — from filing to supervisory review.',
-  },
-  rights: {
-    vi: 'Quyền, nghĩa vụ và thủ tục pháp lý phổ biến của công dân theo pháp luật Việt Nam.',
-    en: 'Common rights, obligations and legal procedures for citizens under Vietnamese law.',
-  },
-  terminology: {
-    vi: 'Thuật ngữ pháp lý cốt lõi, kèm bản gốc tiếng Việt và phần dịch tiếng Anh.',
-    en: 'Core legal terminology, with the original Vietnamese alongside the English rendering.',
-  },
-  faq: {
-    vi: 'Câu hỏi pháp lý thường gặp, trả lời ngắn gọn và trực tiếp.',
-    en: 'Frequently asked legal questions, answered briefly and directly.',
-  },
 }
 
 export default async function CategoryPage({ params }: { params: Params }) {

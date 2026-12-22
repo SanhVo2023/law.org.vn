@@ -23,7 +23,7 @@ interface Source {
 // truly transparent, theme-adaptive gold. Each carries a ROLE line so the icon
 // communicates what kind of legal source it represents, not just decoration.
 const SOURCES: Source[] = [
-  { id: 'quoc-hoi', fullVi: 'Quốc Hội', fullEn: 'National Assembly', roleVi: 'Hiến pháp · luật', roleEn: 'Constitution · statutes' },
+  { id: 'quoc-hoi', fullVi: 'Quốc hội', fullEn: 'National Assembly', roleVi: 'Hiến pháp · luật', roleEn: 'Constitution · statutes' },
   { id: 'chinh-phu', fullVi: 'Chính phủ', fullEn: 'Government', roleVi: 'Nghị định · quyết định', roleEn: 'Decrees · decisions' },
   { id: 'tandtc', fullVi: 'Tòa án NDTC', fullEn: "Supreme People's Court", roleVi: 'Án lệ · hướng dẫn', roleEn: 'Case law · guidance' },
   { id: 'vksndtc', fullVi: 'Viện Kiểm sát NDTC', fullEn: "Supreme Procuracy", roleVi: 'Công tố · kiểm sát', roleEn: 'Prosecution · oversight' },

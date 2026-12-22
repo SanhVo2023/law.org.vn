@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Params }) {
     title: t('nav.about'),
     description:
       locale === 'vi'
-        ? 'law.org.vn là bộ tri thức pháp luật Việt Nam song ngữ, phi lợi nhuận — giải thích Hiến pháp, tòa án, tố tụng và quyền công dân để hiểu, không thay cho tư vấn pháp lý.'
-        : 'law.org.vn is a bilingual, non-profit knowledge base of Vietnamese law — explaining the Constitution, courts, litigation and citizen rights to be understood, not as legal advice.',
+        ? 'Bộ tri thức pháp luật song ngữ Việt - Anh, trình bày rõ ràng và có hệ thống về Hiến pháp, tòa án, tố tụng và hệ thống pháp luật Việt Nam.'
+        : 'A bilingual Vietnamese English legal knowledge base, providing a clear and systematic overview of Vietnam’s Constitution, courts, litigation procedures and legal system.',
     path: '/about',
     locale,
   })
@@ -41,8 +41,8 @@ export default async function AboutPage({ params }: { params: Params }) {
 
   const purpose =
     lng === 'vi'
-      ? 'law.org.vn là bộ tri thức pháp luật Việt Nam — song ngữ, có hệ thống và phi lợi nhuận. Mục tiêu là giúp người đọc hiểu đúng Hiến pháp, hệ thống tòa án, tố tụng và quyền công dân. Đây là tài liệu tham khảo để hiểu, không thay cho ý kiến tư vấn pháp lý trong từng trường hợp cụ thể.'
-      : 'law.org.vn is a knowledge base of Vietnamese law — bilingual, systematic, and non-profit. Its purpose is to help readers accurately understand the Constitution, the court system, litigation, and citizen rights. It is a reference for understanding, not a substitute for legal advice in any specific case.'
+      ? 'law.org.vn là bộ tri thức pháp luật song ngữ Việt\u00a0-\u2060\u00a0Anh, trình bày rõ ràng và có hệ thống về Hiến pháp, tòa án, tố tụng và hệ thống pháp luật Việt Nam. Mục tiêu là giúp người đọc hiểu đúng pháp luật Việt Nam. Đây là tài liệu tham khảo để hiểu, không thay cho ý kiến tư vấn pháp lý trong từng trường hợp cụ thể.'
+      : 'law.org.vn is a bilingual Vietnamese English legal knowledge base, providing a clear and systematic overview of Vietnam’s Constitution, courts, litigation procedures and legal system. Its purpose is to help readers understand Vietnamese law accurately. It is a reference for understanding, not a substitute for legal advice in any specific case.'
 
   const publisher =
     lng === 'vi'
@@ -51,8 +51,8 @@ export default async function AboutPage({ params }: { params: Params }) {
 
   const sources =
     lng === 'vi'
-      ? 'Nội dung được biên soạn và đối chiếu với các nguồn chính thức của Nhà nước — gồm Cổng Thông tin điện tử Chính phủ, Quốc Hội, Tòa án nhân dân tối cao và Cổng Văn bản Quy phạm Pháp luật (vbpl.vn). Mỗi mục đều được rà soát và ghi rõ ngày cập nhật; tiêu đề văn bản được trích dẫn để hỗ trợ tra cứu.'
-      : 'Content is compiled and cross-checked against official state sources — including the Government Portal, the National Assembly, the Supreme People’s Court, and the Legal Documents Portal (vbpl.vn). Every entry is reviewed and dated; instrument titles are cited to support look-up.'
+      ? 'Nội dung được biên soạn dựa trên các nguồn chính thức của Nhà nước, gồm Cổng Thông tin điện tử Chính phủ, Quốc hội, Tòa án nhân dân tối cao và Cổng Văn bản quy phạm pháp luật (vbpl.vn). Các mục được rà soát chuyên môn trước khi đăng tải và ghi rõ ngày cập nhật; tiêu đề văn bản được trình bày nhằm hỗ trợ tra cứu.'
+      : 'Content is prepared on the basis of official state sources, including the Government Portal, the National Assembly, the Supreme People’s Court and the Legal Documents Portal (vbpl.vn). Entries are reviewed before they are published and show the date of their last update; document titles are provided for reference and search purposes.'
 
   return (
     <>

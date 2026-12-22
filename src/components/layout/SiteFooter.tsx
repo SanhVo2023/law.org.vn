@@ -334,7 +334,7 @@ export async function SiteFooter() {
           </span>
           {/* Edition only. July added "Last reviewed <today's date>", computed
               on every render, so it claimed a review that did not happen. */}
-          <span>{isEn ? 'Edition 2026.04' : 'Ấn bản 2026.04'}</span>
+          <span>{isEn ? 'Edition 2026.04' : 'Phiên bản 2026.04'}</span>
         </div>
       </div>
     </footer>
