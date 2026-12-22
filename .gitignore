@@ -50,7 +50,7 @@ yarn-error.log*
 *.tsbuildinfo
 
 # payload
-src/payload-types.ts
+# Commit generated Payload types alongside reviewed schema changes.
 
 # content working dir
 content/drafts/
@@ -64,3 +64,10 @@ content/drafts/
 
 # Local audit screenshots (Playwright)
 audit/
+
+# Cloudflare build, local fixtures, and private migration snapshots
+.open-next/
+.wrangler/
+.dev.vars*
+.migration-private/
+cloudflare-env.d.ts

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
+import { getBindings } from '@/lib/cloudflare'
 
-/* Connectivity probe for Netlify deploy verification + uptime monitoring.
+/* Connectivity probe for Worker verification and uptime monitoring.
  * Returns shape-stable JSON so external tooling can parse it. */
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -20,20 +21,17 @@ export async function GET() {
     timestamp: new Date().toISOString(),
   }
 
-  if (!process.env.DATABASE_URI) {
-    out.error = 'DATABASE_URI not set'
-    return NextResponse.json(out, { status: 503 })
-  }
-
   try {
+    const { D1 } = await getBindings()
+    await D1.prepare('SELECT 1').first()
+    out.db = 'ok'
     const payload = await getPayload()
     out.payload = 'ok'
-    const r = await payload.find({ collection: 'users', limit: 0 })
-    out.db = 'ok'
+    const r = await payload.count({ collection: 'users', overrideAccess: true })
     if (typeof r.totalDocs === 'number') out.schema = 'ok'
     return NextResponse.json(out)
-  } catch (err) {
-    out.error = err instanceof Error ? err.message : String(err)
+  } catch {
+    out.error = 'CMS storage is unavailable'
     return NextResponse.json(out, { status: 503 })
   }
 }

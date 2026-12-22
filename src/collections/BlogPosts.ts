@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { makeRevalidateHook } from '@/lib/revalidate-hook'
+import { publishedBlogOrStaff } from '@/lib/publication'
 
 /* Blog — recurring commentary, case analysis, practice updates, policy notes,
  * and compliance briefings. Distinct from `articles` (encyclopedia entries):
@@ -16,7 +16,7 @@ export const BlogPosts: CollectionConfig = {
     group: 'Editorial',
   },
   access: {
-    read: () => true,
+    read: publishedBlogOrStaff,
   },
   defaultSort: '-publishedAt',
   fields: [
@@ -71,11 +71,11 @@ export const BlogPosts: CollectionConfig = {
     {
       name: 'author',
       type: 'text',
-      defaultValue: 'Apolo Editorial Team',
+      defaultValue: 'Jurion & Partners Editorial Team',
       admin: {
         position: 'sidebar',
         description:
-          'Display author byline. Canonical default per Mr Hien (2026-05-11): "Apolo Editorial Team". Use Mr Hien\'s name only when he personally authored the piece.',
+          'Display author byline. Canonical default per Mr Hien (2026-05-11, renamed 2026-11-20): "Jurion & Partners Editorial Team". Use Mr Hien\'s name only when he personally authored the piece.',
       },
     },
     {
@@ -140,22 +140,6 @@ export const BlogPosts: CollectionConfig = {
         }
         return data
       },
-    ],
-    afterChange: [
-      makeRevalidateHook({
-        pathsFromDoc: (doc) => {
-          const slug = typeof doc.slug === 'string' ? doc.slug : null
-          if (!slug) return ['/blog', '/en/blog']
-          return [
-            '/blog',
-            '/en/blog',
-            `/blog/${slug}`,
-            `/en/blog/${slug}`,
-            '/blog/feed.xml',
-            '/en/blog/feed.xml',
-          ]
-        },
-      }),
     ],
   },
 }

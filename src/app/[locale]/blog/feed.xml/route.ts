@@ -24,10 +24,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ locale: string
   let docs: any[] = []
   let degraded = false
   try {
-    assertDb()
+    await assertDb()
     const payload = await getPayload()
     const result = await payload.find({
       collection: 'blog-posts',
+      overrideAccess: false,
+      user: null,
       locale: locale as Locale,
       limit: 30,
       where: { status: { equals: 'published' } },

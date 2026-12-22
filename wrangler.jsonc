@@ -1,0 +1,213 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apolo-law-org-vn-preview",
+  "account_id": "4f9f010fd4ecf37b38be152f41794b46",
+  "main": "custom-worker.ts",
+  "compatibility_date": "2026-10-12",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "apolo-law-org-vn-preview"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "apolo-law-org-vn-media-preview"
+    },
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "apolo-law-org-vn-cache-preview"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_name": "apolo-law-org-vn-preview",
+      "database_id": "d44d1f22-ed08-4108-b3f5-2ea6e917be9e"
+    },
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "apolo-law-org-vn-cache-preview",
+      "database_id": "7dd00594-5186-4a26-a6f6-aeaea8fda39b"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DOQueueHandler"
+      ]
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://apolo-law-org-vn-preview.apololawyers.workers.dev",
+    "APOLO_ENVIRONMENT": "preview",
+    "TURNSTILE_ACTION": "contact",
+    "EMAIL_FROM": ""
+  },
+  "env": {
+    "production": {
+      "name": "apolo-law-org-vn",
+      "images": {
+        "binding": "IMAGES"
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "apolo-law-org-vn"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "apolo-law-org-vn-media"
+        },
+        {
+          "binding": "NEXT_INC_CACHE_R2_BUCKET",
+          "bucket_name": "apolo-law-org-vn-cache"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "D1",
+          "database_name": "apolo-law-org-vn",
+          "database_id": "d43c7b9a-2272-4afb-be85-96f1393fbaba"
+        },
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_name": "apolo-law-org-vn-cache",
+          "database_id": "6cb2306d-2e7f-4b92-a910-ab349f2141c6"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "NEXT_CACHE_DO_QUEUE",
+            "class_name": "DOQueueHandler"
+          }
+        ]
+      },
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://law.org.vn",
+        "APOLO_ENVIRONMENT": "production",
+        "TURNSTILE_ACTION": "contact",
+        "EMAIL_FROM": ""
+      },
+      "send_email": [
+        {
+          "name": "EMAIL",
+          "remote": false
+        }
+      ],
+      "triggers": {
+        "crons": [
+          "* * * * *"
+        ]
+      },
+      "queues": {
+        "producers": [
+          {
+            "binding": "CONTACT_NOTIFICATIONS",
+            "queue": "apolo-law-org-vn-contacts"
+          }
+        ],
+        "consumers": [
+          {
+            "queue": "apolo-law-org-vn-contacts",
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "max_batch_size": 5,
+            "dead_letter_queue": "apolo-law-org-vn-contacts-dlq"
+          }
+        ]
+      },
+      "ratelimits": [
+        {
+          "namespace_id": "2026113003",
+          "simple": {
+            "limit": 120,
+            "period": 60
+          },
+          "name": "INTAKE_INGRESS"
+        },
+        {
+          "namespace_id": "2026113004",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          },
+          "name": "INTAKE_CONTACT"
+        }
+      ]
+    }
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "remote": false
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "CONTACT_NOTIFICATIONS",
+        "queue": "apolo-law-org-vn-contacts-preview"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "apolo-law-org-vn-contacts-preview",
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_batch_size": 5,
+        "dead_letter_queue": "apolo-law-org-vn-contacts-preview-dlq"
+      }
+    ]
+  },
+  "ratelimits": [
+    {
+      "namespace_id": "2026113001",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      },
+      "name": "INTAKE_INGRESS"
+    },
+    {
+      "namespace_id": "2026113002",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      },
+      "name": "INTAKE_CONTACT"
+    }
+  ]
+}

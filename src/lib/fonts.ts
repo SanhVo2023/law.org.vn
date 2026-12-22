@@ -18,8 +18,11 @@ export const playfair = Playfair_Display({
 })
 
 // Citations — legal-code references, inline quotes
+// The mono face also sets Vietnamese labels ("Phiên bản…", "Đang biên soạn",
+// dates), so it loads the Vietnamese subset: with latin only, the accented
+// capitals fell back to another font mid-word.
 export const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
   weight: ['400', '500'],
   display: 'swap',
   variable: '--font-mono',

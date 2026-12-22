@@ -17,30 +17,18 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
 import { RelatedPosts } from '@/components/blog/RelatedPosts'
 import type { BlogCardItem } from '@/components/blog/BlogCard'
-import { BLOG_IMAGE, imgAlt } from '@/lib/images'
+import { blogImage } from '@/lib/blog-image'
+import { displayAuthor } from '@/lib/site'
+import { isCMSMediaSrc } from '@/lib/cms-image'
 import type { Locale } from '@/i18n/routing'
 
 type Params = Promise<{ locale: string; slug: string }>
 
 export const revalidate = 3600
 
-/* Prebuild all blog posts at build time — see the note in
- * [category]/[slug]/page.tsx (QA-LORG-001/006: on-demand renders under light
- * concurrent load exhausted the shared Supabase pooler and 500'd). */
-export async function generateStaticParams() {
-  assertDb()
-  const payload = await getPayload()
-  const result = await payload.find({
-    collection: 'blog-posts',
-    locale: 'vi',
-    limit: 200,
-    depth: 0,
-    sort: 'slug',
-  })
-  return result.docs
-    .filter((d: any) => typeof d.slug === 'string' && d.slug)
-    .map((d: any) => ({ slug: d.slug as string }))
-}
+// No build-time database on Cloudflare: pages are rendered on first request
+// from the Worker's D1 and cached (revalidate). Unknown slugs and drafts 404.
+export function generateStaticParams() { return [] }
 
 const CATEGORY_LABEL_KEYS: Record<string, string> = {
   commentary: 'blog.filterCommentary',
@@ -51,10 +39,12 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
 }
 
 async function loadPost(locale: string, slug: string) {
-  assertDb()
+  await assertDb()
   const payload = await getPayload()
   const r = await payload.find({
     collection: 'blog-posts',
+    overrideAccess: false,
+    user: null,
     locale: locale as Locale,
     limit: 1,
     where: { slug: { equals: slug } },
@@ -64,10 +54,12 @@ async function loadPost(locale: string, slug: string) {
 }
 
 async function loadRelated(locale: string, category: string, currentSlug: string) {
-  assertDb()
+  await assertDb()
   const payload = await getPayload()
   const r = await payload.find({
     collection: 'blog-posts',
+    overrideAccess: false,
+    user: null,
     locale: locale as Locale,
     limit: 3,
     where: {
@@ -123,17 +115,10 @@ export default async function BlogPostPage({ params }: { params: Params }) {
     { label: p.title },
   ]
 
-  const fallbackBlog = BLOG_IMAGE[slug]
-  const featured: { url: string; alt?: string | null } | null =
-    p.featuredImage && typeof p.featuredImage === 'object' && p.featuredImage.url
-      ? { url: p.featuredImage.url, alt: p.featuredImage.alt }
-      : fallbackBlog
-        ? { url: fallbackBlog.src, alt: imgAlt(fallbackBlog, locale) }
-        : null
+  const featured: { url: string; alt?: string | null } | null = blogImage(p, locale)
 
   const relatedRaw = await loadRelated(locale, p.category, slug)
   const related: BlogCardItem[] = relatedRaw.map((d: any) => {
-    const fallback = BLOG_IMAGE[d.slug as string]
     return {
       id: d.id,
       slug: d.slug,
@@ -143,7 +128,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
       categoryLabel: t(CATEGORY_LABEL_KEYS[d.category] ?? 'blog.filterCommentary'),
       publishedAt: d.publishedAt,
       readingTimeMin: d.readingTimeMin,
-      featuredImage: fallback ? { url: fallback.src, alt: imgAlt(fallback, locale) } : null,
+      featuredImage: blogImage(d, locale),
     }
   })
 
@@ -181,6 +166,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             alt={featured.alt ?? p.title}
             fill
             priority
+            unoptimized={isCMSMediaSrc(featured.url)}
             sizes="100vw"
             className="object-cover opacity-12 mix-blend-multiply dark:opacity-[0.08] dark:mix-blend-screen"
           />
@@ -207,7 +193,7 @@ export default async function BlogPostPage({ params }: { params: Params }) {
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-mono uppercase tracking-[0.14em] text-[var(--fg-muted)]">
               {p.author && (
                 <span>
-                  {t('blog.byAuthor')} <span className="text-[var(--fg)]">{p.author}</span>
+                  {t('blog.byAuthor')} <span className="text-[var(--fg)]">{displayAuthor(p.author, locale)}</span>
                 </span>
               )}
               {dateStr && <span aria-hidden>·</span>}

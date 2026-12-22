@@ -352,3 +352,17 @@
   .prose-encyclopedia { font-size: 11pt; line-height: 1.5; }
   a[href]:after { content: " (" attr(href) ")"; font-size: 9pt; color: #666; }
 }
+
+/* Jurion & Partners logo (official files, see
+   shared-assets/logos/jurion-official/web/README.md). Header: file 06 in both
+   themes. Footer: file 06 on the light ground, file 01 (its own navy ground) on
+   the dark navy ground of the dark theme. */
+.header-logo { height: 22px; }
+@media (min-width: 640px) { .header-logo { height: 28px; } }
+@media (min-width: 1280px) { .header-logo { height: 32px; } }
+/* While the desktop nav starts at 1024px (no "Bình luận" link), the logo stays
+   at its phone height up to 1159px so the July nav fits beside it (measured:
+   26px either side at 1024px). */
+@media (min-width: 1024px) and (max-width: 1159.98px) { .header-logo--nav-lg { height: 22px; } }
+.footer-logo { display: block; width: auto; max-width: 100%; margin-bottom: 1.25rem; }
+.footer-logo--light { height: 48px; }

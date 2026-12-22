@@ -12,7 +12,9 @@ export const Media: CollectionConfig = {
       { name: 'hero', width: 1920, height: 1080, position: 'centre' },
       { name: 'og', width: 1200, height: 630, position: 'centre' },
     ],
-    adminThumbnail: 'thumbnail',
+    // Preserve imported derivatives; new uploads keep originals for Cloudflare Images.
+    crop: false,
+    focalPoint: false,
     mimeTypes: ['image/*'],
   },
   fields: [

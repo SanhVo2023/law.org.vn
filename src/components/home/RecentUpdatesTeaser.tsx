@@ -13,7 +13,8 @@ interface RecentUpdatesTeaserProps {
     viewAll: string
     issued: string
     issuingBody: string
-    commentary: string
+    /** Link to the commentary list; left out while it has no published post. */
+    commentary?: string
   }
 }
 
@@ -40,12 +41,14 @@ export function RecentUpdatesTeaser({ locale, labels }: RecentUpdatesTeaserProps
             {labels.viewAll}
             <span aria-hidden>→</span>
           </Link>
-          <Link
-            href="/blog"
-            className="mt-4 block text-xs text-[var(--fg-muted)] transition hover:text-[var(--color-gold-500)]"
-          >
-            {labels.commentary} →
-          </Link>
+          {labels.commentary && (
+            <Link
+              href="/blog"
+              className="mt-4 block text-xs text-[var(--fg-muted)] transition hover:text-[var(--color-gold-500)]"
+            >
+              {labels.commentary} →
+            </Link>
+          )}
         </div>
 
         <div className="lg:col-span-8">

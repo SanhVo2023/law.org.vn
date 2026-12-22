@@ -22,12 +22,15 @@ export function ClustersGrid({
   lead,
   clusters,
   entriesLabel,
+  emptyLabel,
 }: {
   eyebrow: string
   title: string
   lead: string
   clusters: ClusterEntry[]
   entriesLabel: string
+  /** Shown instead of "0 entries" while a topic has nothing published. */
+  emptyLabel: string
 }) {
   const reduce = useReducedMotion()
   const container: Variants = reduce
@@ -85,7 +88,7 @@ export function ClustersGrid({
                 </p>
                 <div className="mt-6 flex items-center justify-between border-t border-[var(--rule)] pt-4">
                   <span className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                    {cluster.count} {entriesLabel}
+                    {cluster.count > 0 ? `${cluster.count} ${entriesLabel}` : emptyLabel}
                   </span>
                   <span className="text-[var(--color-gold-500)] transition-transform group-hover:translate-x-1">
                     →

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SITE_URL } from './site'
+import { images } from './images'
 import type { Locale } from '@/i18n/routing'
 
 interface PageMetadataInput {
@@ -7,7 +8,7 @@ interface PageMetadataInput {
   description: string
   path: string
   locale: Locale | string
-  ogImage?: string
+  ogImage?: string | { url: string; width: number; height: number; alt?: string }
   type?: 'website' | 'article'
   publishedTime?: string
   modifiedTime?: string
@@ -15,9 +16,8 @@ interface PageMetadataInput {
 
 const siteName = 'law.org.vn — Vietnam Legal Knowledge Portal'
 
-// Default OG image used when a page doesn't provide its own. R2-hosted, 1200×630.
-const DEFAULT_OG_IMAGE =
-  'https://pub-ebe397ad6fc946888f5c9aacc3cc48bb.r2.dev/law.org.vn/og/og-default-1c1b0917.webp'
+// Packaged artwork; dimensions are verified in docs/static-asset-sources.json.
+const DEFAULT_OG_IMAGE = images.ogDefault
 
 export function buildPageMetadata({
   title,
@@ -30,11 +30,19 @@ export function buildPageMetadata({
   modifiedTime,
 }: PageMetadataInput): Metadata {
   const canonicalPath = path.startsWith('/') ? path : `/${path}`
-  const localePath = locale === 'vi' ? canonicalPath : `/en${canonicalPath}`
+  // The English home is /en; /en/ only redirects there.
+  const enPath = canonicalPath === '/' ? '/en' : `/en${canonicalPath}`
+  const localePath = locale === 'vi' ? canonicalPath : enPath
   const url = `${SITE_URL}${localePath}`
 
   const alternateVi = `${SITE_URL}${canonicalPath}`
-  const alternateEn = `${SITE_URL}/en${canonicalPath}`
+  const alternateEn = `${SITE_URL}${enPath}`
+  const socialImage = typeof ogImage === 'object' ? ogImage : {
+    url: ogImage ?? DEFAULT_OG_IMAGE.src,
+    width: ogImage ? 1200 : DEFAULT_OG_IMAGE.width,
+    height: ogImage ? 630 : DEFAULT_OG_IMAGE.height,
+    alt: siteName,
+  }
 
   return {
     title,
@@ -57,7 +65,7 @@ export function buildPageMetadata({
       type,
       ...(publishedTime ? { publishedTime } : {}),
       ...(modifiedTime ? { modifiedTime } : {}),
-      images: [{ url: ogImage ?? DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: siteName }],
+      images: [socialImage],
     },
     twitter: {
       card: 'summary_large_image',
@@ -75,7 +83,7 @@ export function buildBreadcrumbJsonLd(items: { name: string; path: string }[]) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `${SITE_URL}${item.path}`,
+      item: `${SITE_URL}${item.path === '/en/' ? '/en' : item.path}`,
     })),
   }
 }

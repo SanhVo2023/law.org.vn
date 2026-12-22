@@ -10,23 +10,54 @@ import { routing, type Locale } from '@/i18n/routing'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { ThemeScript } from '@/components/ThemeScript'
+import { ThemeSync } from '@/components/ThemeSync'
 import { beVietnamPro, playfair, jetbrainsMono } from '@/lib/fonts'
 import '../globals.css'
 import '../public.css'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://law.org.vn'),
-  title: {
-    default: 'law.org.vn — Vietnam Legal Knowledge Portal',
-    template: '%s | law.org.vn',
-  },
-  description:
-    'law.org.vn — an encyclopedic, non-commercial knowledge portal explaining Vietnam\'s legal system, courts, and procedures.',
-  // Favicon is provided by the app/icon.svg file convention (auto-injected by Next).
+// Locale-aware defaults: every page sets its own title and description; these
+// reach only pages without one (the 404 page), which showed English on /vi.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params
+  const vi = locale !== 'en'
+  return {
+    ...metadata,
+    title: {
+      default: vi ? 'law.org.vn — Bộ tri thức pháp luật Việt Nam' : 'law.org.vn — Vietnam Legal Knowledge Portal',
+      template: '%s | law.org.vn',
+    },
+    description: vi
+      ? 'law.org.vn — bộ tri thức pháp luật phi lợi nhuận, giải thích hệ thống pháp luật, tòa án và thủ tục tố tụng của Việt Nam.'
+      : 'law.org.vn — an encyclopedic, non-commercial knowledge portal explaining Vietnam\'s legal system, courts, and procedures.',
+  }
 }
 
+const metadata: Metadata = {
+  // Only the production Worker may be indexed; the preview Worker is noindex.
+  robots: process.env.APOLO_ENVIRONMENT === 'production' ? undefined : { index: false, follow: false },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://law.org.vn'),
+  // Jurion & Partners icon set (official file 02), served from public/. This is
+  // the only icon declaration: there is no app/icon.* or app/favicon.ico file.
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+}
+
+const GTM_ID = 'GTM-MNQVVHVT'
+const GTM_INLINE = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`
+
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }))
+  // No build-time database on Cloudflare: pages are rendered and cached at
+  // request time from the Worker's D1 (locale validation stays below).
+  return []
 }
 
 export default async function LocaleLayout({
@@ -51,9 +82,19 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className={`${beVietnamPro.variable} ${playfair.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Google Tag Manager: the owner's snippet, unchanged. Production only. */}
+        {process.env.APOLO_ENVIRONMENT === 'production' ? (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+            <script dangerouslySetInnerHTML={{ __html: GTM_INLINE }} />
+          </>
+        ) : null}
+      </head>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeScript />
+          <ThemeSync />
           <div className="public-site">
             {/* National accent — cờ đỏ sao vàng colours */}
             <div

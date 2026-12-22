@@ -32,7 +32,7 @@ export const Footer: GlobalConfig = {
           type: 'text',
           localized: true,
           label: 'Organisation name (heading)',
-          defaultValue: 'Apolo Lawyers',
+          defaultValue: 'Jurion & Partners',
           admin: { description: 'Bold heading above the address. Blank → built-in short name.' },
         },
         {
@@ -40,7 +40,7 @@ export const Footer: GlobalConfig = {
           type: 'text',
           localized: true,
           label: 'Address',
-          admin: { description: 'Street address line. Blank → official address from address.txt.' },
+          admin: { description: 'Head office address. Blank → official head-office address in the site constants. The branch address always comes from the site constants.' },
         },
         {
           name: 'address2',
@@ -54,13 +54,13 @@ export const Footer: GlobalConfig = {
           label: 'Phone line (optional, shared)',
           admin: {
             description:
-              'Optional override for the phone line, e.g. "(028) 66.701.709 · 0903.419.479". Separate numbers with " · ". Blank → the per-locale numbers from address.txt.',
+              'Optional override for the HEAD OFFICE Tel line only, e.g. "(028) 66 701 709 | 0908 043 086". Separate numbers with " | ". It is shared by both languages, so leave it blank to use the per-language Tel numbers in the site constants. Hotlines, the branch and the Tổng đài 0903 419 479 always come from the site constants.',
           },
         },
         {
           name: 'email',
           type: 'email',
-          admin: { description: 'Contact email. Blank → contact@apolo.com.vn.' },
+          admin: { description: 'Contact email. Blank → contact@jurion.com.vn (vi) / contact@jurionpartners.com (en).' },
         },
       ],
     },
@@ -69,7 +69,7 @@ export const Footer: GlobalConfig = {
       type: 'array',
       labels: { singular: 'Ecosystem link', plural: 'Ecosystem links' },
       admin: {
-        description: 'Internal-linking strategy: law.pro.vn (authority cascade), apolo.com.vn (brand VN), apololawyers.com (brand EN). DO NOT add practice-area conversion sites here.',
+        description: 'Internal-linking strategy: law.pro.vn (authority cascade), jurion.com.vn (brand VN), jurionpartners.com (brand EN). DO NOT add practice-area conversion sites here.',
       },
       fields: [
         { name: 'label', type: 'text', required: true, localized: true },

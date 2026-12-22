@@ -26,14 +26,15 @@ export function FeaturedEntries({
   lead,
   entries,
   locale,
-  emptyMessage,
+  emptyNotice,
 }: {
   eyebrow: string
   title: string
   lead: string
   entries: FeaturedEntryItem[]
   locale: string
-  emptyMessage: string
+  /** Shown instead of the cards while none of the entries is published. */
+  emptyNotice: React.ReactNode
 }) {
   const reduce = useReducedMotion()
   const container: Variants = reduce
@@ -45,10 +46,12 @@ export function FeaturedEntries({
 
   return (
     <Section tone="deep" bordered width="wide">
-      <SectionHeading eyebrow={eyebrow} title={title} lead={lead} />
+      {/* The lead promises "three foundational entries"; drop it while none is
+          published so it does not contradict the in-preparation card. */}
+      <SectionHeading eyebrow={eyebrow} title={title} lead={entries.length ? lead : undefined} />
 
       {entries.length === 0 ? (
-        <p className="mt-12 text-center text-[var(--fg-muted)]">{emptyMessage}</p>
+        <div className="mt-12">{emptyNotice}</div>
       ) : (
         <motion.div
           variants={container}

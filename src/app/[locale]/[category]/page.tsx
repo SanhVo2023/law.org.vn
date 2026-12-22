@@ -10,7 +10,8 @@ import { JsonLd } from '@/components/JsonLd'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
-import { CLUSTER_HERO, imgAlt } from '@/lib/images'
+import { CLUSTER_HERO, CLUSTER_NOTICE_IMAGE, imgAlt } from '@/lib/images'
+import { PreparationNotice } from '@/components/ui/PreparationNotice'
 import { CLUSTER_GLYPHS } from '@/components/home/ClusterGlyphs'
 import Image from 'next/image'
 import type { Locale } from '@/i18n/routing'
@@ -80,10 +81,12 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const label = t(`nav.${cat.nameKey}`)
   const intro = CLUSTER_INTROS[category]?.[lng] ?? ''
 
-  assertDb()
+  await assertDb()
   const payload = await getPayload()
   const result = await payload.find({
     collection: 'articles',
+    overrideAccess: false,
+    user: null,
     locale: locale as Locale,
     limit: 100,
     where: { 'category.slug': { equals: category } },
@@ -148,11 +151,25 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <section className="mx-auto max-w-7xl px-4 md:px-6 py-12 md:py-16 grid lg:grid-cols-12 gap-10">
         <div className="lg:col-span-8 xl:col-span-9">
           {articles.length === 0 ? (
-            <div className="border border-[var(--rule)] p-10 text-center text-[var(--fg-muted)]">
-              {lng === 'vi'
-                ? 'Chưa có bài viết được công bố trong cụm này. Nội dung đang được thẩm định.'
-                : 'No entries have been published in this cluster yet. Content is under review.'}
-            </div>
+            <PreparationNotice
+              eyebrow={lng === 'vi' ? 'Nội dung đang được biên soạn' : 'Entries in preparation'}
+              body={
+                lng === 'vi'
+                  ? 'Các mục thuộc cụm chủ đề này đang được biên soạn và rà soát chuyên môn trước khi đăng tải.'
+                  : 'The entries in this topic are being prepared and reviewed before they are published.'
+              }
+              note={
+                lng === 'vi'
+                  ? 'Trong thời gian này, người đọc có thể tham khảo danh mục văn bản pháp luật mới được công bố tại trang Cập nhật pháp luật.'
+                  : 'In the meantime, the Legal updates page lists newly issued Vietnamese legal instruments.'
+              }
+              link={{ href: '/updates', label: t('nav.updates') }}
+              image={
+                CLUSTER_NOTICE_IMAGE[category]
+                  ? { src: CLUSTER_NOTICE_IMAGE[category].src, alt: imgAlt(CLUSTER_NOTICE_IMAGE[category], locale) }
+                  : undefined
+              }
+            />
           ) : (
             <div className="grid gap-px overflow-hidden rounded-xl border border-[var(--rule)] bg-[var(--rule)] shadow-[var(--shadow-sm)]">
               {articles.map((a, idx) => (
@@ -199,11 +216,14 @@ export default async function CategoryPage({ params }: { params: Params }) {
                 {lng === 'vi' ? 'Tổng quan cụm' : 'Cluster overview'}
               </p>
               <dl className="mt-4 space-y-3 font-mono text-sm">
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-4">
                   <dt className="text-xs uppercase tracking-wider text-[var(--fg-muted)]">
                     {lng === 'vi' ? 'Mục' : 'Entries'}
                   </dt>
-                  <dd className="tabular-nums text-[var(--fg)]">{totalCount}</dd>
+                  {/* Published entries only; no "0" while the topic is in preparation. */}
+                  <dd className="tabular-nums text-right text-[var(--fg)]">
+                    {totalCount > 0 ? totalCount : lng === 'vi' ? 'Đang biên soạn' : 'In preparation'}
+                  </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-xs uppercase tracking-wider text-[var(--fg-muted)]">

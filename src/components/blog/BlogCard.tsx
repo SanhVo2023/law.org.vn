@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { formatEntryDate, draftLabel } from '@/lib/format'
+import { isCMSMediaSrc } from '@/lib/cms-image'
 
 export interface BlogCardItem {
   id: string | number
@@ -36,6 +37,9 @@ export function BlogCard({ post, locale, readingMinLabel, priority = false }: Bl
               src={post.featuredImage.url}
               alt={post.featuredImage.alt ?? post.title}
               fill
+              // CMS uploads (/api/media/file/…) are served by the Worker from R2
+              // and must bypass the optimizer (see lib/cms-image).
+              unoptimized={isCMSMediaSrc(post.featuredImage.url)}
               priority={priority}
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               className="object-cover transition duration-700 group-hover:scale-[1.03]"

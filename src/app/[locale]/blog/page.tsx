@@ -8,7 +8,10 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Ornament } from '@/components/ui/Ornament'
 import { BlogList } from '@/components/blog/BlogList'
 import type { BlogCardItem } from '@/components/blog/BlogCard'
-import { BLOG_IMAGE, imgAlt } from '@/lib/images'
+import { images, imgAlt } from '@/lib/images'
+import { blogImage } from '@/lib/blog-image'
+import { displayAuthor } from '@/lib/site'
+import { PreparationNotice } from '@/components/ui/PreparationNotice'
 import type { Locale } from '@/i18n/routing'
 
 type Params = Promise<{ locale: string }>
@@ -40,10 +43,12 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
   const t = await getTranslations()
   const lng: 'vi' | 'en' = locale === 'en' ? 'en' : 'vi'
 
-  assertDb()
+  await assertDb()
   const payload = await getPayload()
   const result = await payload.find({
     collection: 'blog-posts',
+    overrideAccess: false,
+    user: null,
     locale: locale as Locale,
     limit: 60,
     sort: '-publishedAt',
@@ -51,13 +56,7 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
   })
 
   const posts: BlogCardItem[] = result.docs.map((d: any) => {
-    const fallback = BLOG_IMAGE[d.slug as string]
-    const featuredImage =
-      d.featuredImage && typeof d.featuredImage === 'object' && d.featuredImage.url
-        ? { url: d.featuredImage.url as string, alt: (d.featuredImage.alt ?? null) as string | null }
-        : fallback
-          ? { url: fallback.src, alt: imgAlt(fallback, locale) }
-          : null
+    const featuredImage = blogImage(d, locale)
     return {
       id: d.id,
       slug: d.slug,
@@ -67,7 +66,7 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
       categoryLabel: t(CATEGORY_LABEL_KEYS[d.category] ?? 'blog.filterCommentary'),
       publishedAt: d.publishedAt,
       readingTimeMin: d.readingTimeMin,
-      author: d.author,
+      author: displayAuthor(d.author, locale),
       isDraft: d.status === 'draft',
       featuredImage,
     }
@@ -100,6 +99,8 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
               {t('blog.lead')}
             </p>
             <div aria-hidden className="mt-8 h-[2px] w-16 bg-[var(--color-gold-500)]" />
+            {/* The feed link only while the feed has posts. */}
+            {posts.length > 0 && (
             <p className="mt-6">
               {/* Plain <a>, NOT next/link: the feed is a route handler, and Link
                   prefetching fired RSC-flight requests at it (…feed.xml?_rsc=…)
@@ -116,11 +117,29 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
                 {t('blog.rssFeed')}
               </a>
             </p>
+            )}
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 md:px-6 py-12 md:py-16">
+        {posts.length === 0 ? (
+          <PreparationNotice
+            eyebrow={lng === 'vi' ? 'Bài viết đang được biên soạn' : 'Commentary in preparation'}
+            body={
+              lng === 'vi'
+                ? 'Các bài bình luận đang được biên soạn và rà soát chuyên môn trước khi đăng tải.'
+                : 'Commentary pieces are being prepared and reviewed before they are published.'
+            }
+            note={
+              lng === 'vi'
+                ? 'Trong thời gian này, người đọc có thể tham khảo danh mục văn bản pháp luật mới được công bố tại trang Cập nhật pháp luật.'
+                : 'In the meantime, the Legal updates page lists newly issued Vietnamese legal instruments.'
+            }
+            link={{ href: '/updates', label: t('nav.updates') }}
+            image={{ src: images.blogReadingDecree.src, alt: imgAlt(images.blogReadingDecree, locale) }}
+          />
+        ) : (
         <BlogList
           posts={posts}
           locale={lng}
@@ -135,6 +154,7 @@ export default async function BlogIndexPage({ params }: { params: Params }) {
             noResults: t('blog.noResults'),
           }}
         />
+        )}
       </section>
 
       <div className="py-10">

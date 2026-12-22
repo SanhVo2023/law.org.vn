@@ -5,7 +5,7 @@
  *
  * Govt allowlist (Mr Hien 2026-05-11): host matches *.gov.vn (any subdomain) OR vbpl.vn.
  * Internal ecosystem domains (law.org.vn, law.pro.vn, apolo.com.vn, apololawyers.com,
- * lawyer.id.vn, vothienhien.com, luatsutructuyen.net) are kept — they are not 3rd-party.
+ * jurion.com.vn, jurionpartners.com, lawyer.id.vn, vothienhien.com, luatsutructuyen.net) are kept — they are not 3rd-party.
  *
  * On a non-allowlisted link node: replace the link node with its inline text children.
  * On an attribution paragraph: drop it. Match /^\s*(Nguồn|Source)\s*[:：]/i on the joined
@@ -30,6 +30,10 @@ const INTERNAL_HOSTS = new Set([
   'www.apolo.com.vn',
   'apololawyers.com',
   'www.apololawyers.com',
+  'jurion.com.vn',
+  'www.jurion.com.vn',
+  'jurionpartners.com',
+  'www.jurionpartners.com',
   'lawyer.id.vn',
   'www.lawyer.id.vn',
   'vothienhien.com',

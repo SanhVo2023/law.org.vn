@@ -1,6 +1,7 @@
+import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { getTranslations, getLocale } from 'next-intl/server'
-import { CATEGORIES, CONTACT_VN, CONTACT_EN, getEcosystemLinks } from '@/lib/site'
+import { CATEGORIES, CONTACT_VN, CONTACT_EN, getEcosystemLinks, type ContactBranch, type ContactPhone } from '@/lib/site'
 import { LEGAL_UPDATES, getTypeLabel } from '@/lib/updates'
 import { getPayload } from '@/lib/payload'
 import type { Locale } from '@/i18n/routing'
@@ -34,6 +35,82 @@ const MailIcon = () => (
   <svg {...ico} width="15" height="15"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 5 8-5" /></svg>
 )
 
+/** E.164 href from a number typed in either the domestic or the +84 form. */
+function toTel(label: string) {
+  const digits = label.replace(/[^\d]/g, '')
+  if (digits.startsWith('84')) return '+' + digits
+  if (digits.startsWith('0')) return '+84' + digits.slice(1)
+  return '+' + digits
+}
+
+/** "Label: n1 · n2". Each number and its separator stay glued (whitespace-nowrap)
+ *  so a phone number never splits across two lines. */
+function PhoneList({ label, phones }: { label: string; phones: ReadonlyArray<ContactPhone> }) {
+  return (
+    <span className="leading-relaxed">
+      <span className="text-[var(--fg-muted)]">{label}:</span>{' '}
+      {phones.map((p, i) => (
+        <span key={p.tel || p.label}>
+          <span className="whitespace-nowrap">
+            <a href={`tel:${p.tel}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
+              {p.label}
+            </a>
+            {i < phones.length - 1 ? <span className="ml-1.5 text-[var(--fg-muted)]">·</span> : null}
+          </span>
+          {i < phones.length - 1 ? ' ' : null}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** One location (head office or branch): label, name, address, Tel, Hotline
+ *  (Jurion & Partners standard of 24/11/2026, section 3). */
+function Office({
+  office,
+  labels,
+  addressExtra,
+}: {
+  office: ContactBranch
+  labels: { tel: string; hotline: string }
+  addressExtra?: string
+}) {
+  return (
+    <div className="grid content-start gap-2.5">
+      <p className="text-[0.65rem] uppercase tracking-[0.18em] font-semibold text-[var(--fg-muted)]">
+        {office.label}
+      </p>
+      <p className="font-heading text-sm font-bold leading-snug text-[var(--fg)]">{office.name}</p>
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+          <PinIcon />
+        </span>
+        <span className="leading-relaxed text-[var(--fg)]">
+          {office.addressLine}
+          {addressExtra ? (
+            <>
+              <br />
+              {addressExtra}
+            </>
+          ) : null}
+        </span>
+      </div>
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+          <PhoneIcon />
+        </span>
+        <PhoneList label={labels.tel} phones={office.phones} />
+      </div>
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+          <PhoneIcon />
+        </span>
+        <PhoneList label={labels.hotline} phones={[office.hotline]} />
+      </div>
+    </div>
+  )
+}
+
 export async function SiteFooter() {
   const t = await getTranslations()
   const locale = await getLocale()
@@ -60,11 +137,10 @@ export async function SiteFooter() {
   const disclaimer = str(g?.description) || t('footer.disclaimer')
   const orgName = str(cb.organizationName) || contact.shortName
   // Descriptor = the full legal name minus the org-name prefix, so the heading
-  // and the line below don't repeat "Công ty Luật Apolo Lawyers" verbatim.
+  // and the line below don't repeat "Công ty Luật Jurion & Partners" verbatim.
   const descriptor = contact.companyName.startsWith(orgName)
     ? contact.companyName.slice(orgName.length).replace(/^[\s,–—-]+/, '')
     : contact.companyName
-  const addressLine = str(cb.address1) || contact.addressLine
   const addressLine2 = str(cb.address2)
   const email = str(cb.email) || contact.email
   const phoneOverride = str(cb.phone) // shared across locales; optional
@@ -76,14 +152,20 @@ export async function SiteFooter() {
           .filter((l: any) => l?.href && l?.label)
           .map((l: any) => ({ href: l.href as string, label: l.label as string }))
       : fallbackEcosystem
-  // Phone line: editable single override (split on · into tel links), else the
-  // locale-specific constant array.
-  const phoneItems = phoneOverride
-    ? phoneOverride.split('·').map((s) => {
-        const label = s.trim()
-        return { label, tel: '+' + label.replace(/[^\d]/g, '') }
-      })
-    : contact.phones
+  // Head office: the CMS may override its address (address1, plus an optional
+  // second line) and its Tel numbers (phone, numbers separated by "|" or "·").
+  // The branch, the Hotlines and the Tổng đài always come from the site constants.
+  const headOffice: ContactBranch = {
+    ...contact.headOffice,
+    addressLine: str(cb.address1) || contact.headOffice.addressLine,
+    phones: phoneOverride
+      ? phoneOverride
+          .split(/[·|]/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((label) => ({ label, tel: toTel(label) }))
+      : contact.headOffice.phones,
+  }
 
   return (
     <footer className="no-print mt-12 border-t border-[var(--rule)] bg-[var(--surface-deep)]">
@@ -91,8 +173,8 @@ export async function SiteFooter() {
           divider, so the footer rendering a second one produced a doubled
           ornament with a dead band between them (QA-LORG-048/050). */}
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-16">
-        <div className="grid gap-12 md:grid-cols-12">
-          <section className="md:col-span-4">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
+          <section className="lg:col-span-4">
             <p className="font-heading text-2xl font-bold leading-tight">
               law<span className="text-[var(--color-gold-500)]">.</span>org<span className="text-[var(--color-gold-500)]">.</span>vn
             </p>
@@ -104,7 +186,7 @@ export async function SiteFooter() {
             </p>
           </section>
 
-          <section className="md:col-span-3">
+          <section className="lg:col-span-3">
             <h4 className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.18em] text-[var(--color-gold-500)] font-semibold">
               <BookIcon />
               {isEn ? 'Topics' : 'Cụm chủ đề'}
@@ -120,7 +202,7 @@ export async function SiteFooter() {
             </ul>
           </section>
 
-          <section className="md:col-span-3">
+          <section className="lg:col-span-3">
             <h4 className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.18em] text-[var(--color-gold-500)] font-semibold">
               <BellIcon />
               {t('nav.updates')}
@@ -160,7 +242,7 @@ export async function SiteFooter() {
             </ul>
           </section>
 
-          <section className="md:col-span-2">
+          <section className="lg:col-span-2">
             <h4 className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.18em] text-[var(--color-gold-500)] font-semibold">
               <NetIcon />
               {t('footer.ecosystemTitle')}
@@ -182,9 +264,21 @@ export async function SiteFooter() {
           </section>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-[var(--rule)] grid gap-8 md:grid-cols-12 md:gap-12">
-          {/* Identity — name once, then the affiliation descriptor (no repeat) */}
-          <div className="md:col-span-5">
+        <div className="mt-14 pt-8 border-t border-[var(--rule)] grid gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Identity — the official Jurion & Partners logo, then the name once and
+              the affiliation descriptor (no repeat). Logo: file 06 (transparent,
+              unedited) in both themes, the same file the header uses. File 01
+              carries its own navy ground, which showed as a box on the
+              near-black dark-theme footer (checked 23/12). */}
+          <div className="lg:col-span-5">
+            <Image
+              src="/asset/jurion/jurion-logo-transparent.webp"
+              width={720}
+              height={184}
+              alt="Jurion & Partners"
+              unoptimized
+              className="footer-logo footer-logo--light"
+            />
             <h4 className="font-heading text-base font-bold leading-snug text-[var(--fg)]">
               {orgName}
             </h4>
@@ -195,85 +289,30 @@ export async function SiteFooter() {
             ) : null}
           </div>
 
-          {/* Contact details — each line led by a gold icon */}
-          <address className="md:col-span-7 not-italic grid gap-3.5 text-sm sm:grid-cols-2">
-            <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
-                <PinIcon />
-              </span>
-              <span className="leading-relaxed text-[var(--fg)]">
-                {addressLine}
-                {addressLine2 ? (
-                  <>
-                    <br />
-                    {addressLine2}
-                  </>
-                ) : null}
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
-                <PhoneIcon />
-              </span>
-              <span className="leading-relaxed">
-                {phoneItems.map((p, i) => (
-                  <span key={p.tel || p.label}>
-                    {/* Number + its trailing separator stay glued (whitespace-nowrap)
-                        so a single phone number never splits across two lines; the
-                        break is only allowed at the space between numbers. */}
-                    <span className="whitespace-nowrap">
-                      <a href={`tel:${p.tel}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
-                        {p.label}
-                      </a>
-                      {i < phoneItems.length - 1 ? (
-                        <span className="ml-1.5 text-[var(--fg-muted)]">·</span>
-                      ) : null}
-                    </span>
-                    {i < phoneItems.length - 1 ? ' ' : null}
-                  </span>
-                ))}
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
-                <MailIcon />
-              </span>
-              <a href={`mailto:${email}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
-                {email}
-              </a>
-            </div>
-
-            {/* East Saigon branch — its own labeled block per address.txt
-                (QA-LORG-060): the branch line (028) 35.059.349 must not sit
-                unlabeled between the head-office numbers. */}
-            <div className="sm:col-span-2 mt-1 border-t border-[var(--rule)] pt-4">
-              <p className="text-[0.65rem] uppercase tracking-[0.18em] font-semibold text-[var(--fg-muted)]">
-                {contact.branch.name}
-              </p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
-                    <PinIcon />
-                  </span>
-                  <span className="leading-relaxed text-[var(--fg)]">{contact.branch.addressLine}</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
-                    <PhoneIcon />
-                  </span>
-                  <span className="leading-relaxed">
-                    {contact.branch.phones.map((p, i) => (
-                      <span key={p.tel} className="whitespace-nowrap">
-                        <a href={`tel:${p.tel}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
-                          {p.label}
-                        </a>
-                        {i < contact.branch.phones.length - 1 ? (
-                          <span className="ml-1.5 text-[var(--fg-muted)]">·</span>
-                        ) : null}
-                      </span>
-                    ))}
-                  </span>
-                </div>
+          {/* Contact details: head office and branch as equals, each with its own
+              Tel and Hotline; then the shared Tổng đài and email once (Jurion &
+              Partners standard of 24/11/2026, section 3). Each line is led by a
+              gold icon, as before. */}
+          <address className="lg:col-span-7 not-italic grid gap-6 text-sm sm:grid-cols-2">
+            <Office office={headOffice} labels={contact.labels} addressExtra={addressLine2} />
+            <Office office={contact.branch} labels={contact.labels} />
+            <div className="sm:col-span-2 grid gap-3.5 border-t border-[var(--rule)] pt-4 sm:grid-cols-2">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                  <PhoneIcon />
+                </span>
+                <PhoneList label={contact.labels.consultation} phones={[contact.consultation]} />
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                  <MailIcon />
+                </span>
+                <span className="leading-relaxed">
+                  <span className="text-[var(--fg-muted)]">{contact.labels.email}:</span>{' '}
+                  <a href={`mailto:${email}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
+                    {email}
+                  </a>
+                </span>
               </div>
             </div>
           </address>
@@ -283,13 +322,19 @@ export async function SiteFooter() {
       <div className="border-t border-[var(--rule)]">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 md:px-6 py-5 text-xs font-mono uppercase tracking-wider text-[var(--fg-muted)] md:flex-row md:items-center md:justify-between">
           <span>{copyright}</span>
-          {/* Localized (QA-LORG-054/056): the English "Edition … Last reviewed …"
-              string used to appear verbatim in the Vietnamese footer. */}
-          <span>
-            {isEn
-              ? `Edition 2026.04 · Last reviewed ${new Date().toISOString().slice(0, 10)}`
-              : `Ấn bản 2026.04 · Rà soát lần cuối ${new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })}`}
+          {/* Contact (enquiry form) and privacy policy, added with the November
+              functions; the footer is the only place every page links them. */}
+          <span className="flex flex-wrap gap-x-5 gap-y-1">
+            <Link href="/contact" className="transition hover:text-[var(--color-gold-500)]">
+              {isEn ? 'Contact' : 'Liên hệ'}
+            </Link>
+            <Link href="/privacy-policy" className="transition hover:text-[var(--color-gold-500)]">
+              {isEn ? 'Privacy Policy' : 'Chính sách bảo mật'}
+            </Link>
           </span>
+          {/* Edition only. July added "Last reviewed <today's date>", computed
+              on every render, so it claimed a review that did not happen. */}
+          <span>{isEn ? 'Edition 2026.04' : 'Ấn bản 2026.04'}</span>
         </div>
       </div>
     </footer>

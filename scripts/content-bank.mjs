@@ -8,7 +8,7 @@
  * content is incorrect. Citations only appear in:
  *   (1) the topic title and section headings themselves (always topic-appropriate)
  *   (2) the CATEGORY_FRAMES intro line (hand-written per cluster, generic)
- * Pull quotes are now editorial paraphrases attributed to Apolo Editorial, not the
+ * Pull quotes are now editorial paraphrases attributed to the Jurion & Partners editorial team, not the
  * Constitution. Specific article-and-instrument citations are added later by lawyers.
  *
  * F-015 (2026-05-18) — content QA from subagent audit:
@@ -26,14 +26,14 @@
 /* Pull quotes — editorial paraphrases. NOT verbatim statutory text (per F-007). */
 export const DEFAULT_PULL_QUOTES = {
   vi: [
-    { quote: 'Hiểu pháp luật là điều kiện đầu tiên để vận dụng pháp luật một cách có trách nhiệm.', attribution: 'Apolo Editorial' },
-    { quote: 'Một quy phạm pháp luật chỉ có ý nghĩa khi được đặt trong tổng thể hệ thống mà nó thuộc về.', attribution: 'Apolo Editorial' },
-    { quote: 'Pháp luật là công cụ chứ không phải mục tiêu — mục tiêu cuối cùng là sự công bằng trong quan hệ xã hội.', attribution: 'Apolo Editorial' },
+    { quote: 'Hiểu pháp luật là điều kiện đầu tiên để vận dụng pháp luật một cách có trách nhiệm.', attribution: 'Ban biên tập Jurion & Partners' },
+    { quote: 'Một quy phạm pháp luật chỉ có ý nghĩa khi được đặt trong tổng thể hệ thống mà nó thuộc về.', attribution: 'Ban biên tập Jurion & Partners' },
+    { quote: 'Pháp luật là công cụ chứ không phải mục tiêu — mục tiêu cuối cùng là sự công bằng trong quan hệ xã hội.', attribution: 'Ban biên tập Jurion & Partners' },
   ],
   en: [
-    { quote: 'Understanding the law is the first prerequisite for applying it responsibly.', attribution: 'Apolo Editorial' },
-    { quote: 'A legal norm only becomes meaningful when read within the broader system to which it belongs.', attribution: 'Apolo Editorial' },
-    { quote: 'Law is an instrument, not an end in itself — the ultimate aim is fairness in social relations.', attribution: 'Apolo Editorial' },
+    { quote: 'Understanding the law is the first prerequisite for applying it responsibly.', attribution: 'Jurion & Partners Editorial Team' },
+    { quote: 'A legal norm only becomes meaningful when read within the broader system to which it belongs.', attribution: 'Jurion & Partners Editorial Team' },
+    { quote: 'Law is an instrument, not an end in itself — the ultimate aim is fairness in social relations.', attribution: 'Jurion & Partners Editorial Team' },
   ],
 }
 
@@ -181,6 +181,6 @@ export const SEE_ALSO = {
 
 /* Methodological-note callout placed at the end of each article body. */
 export const METHODOLOGY_NOTE = {
-  vi: 'Bản thảo do AI khởi tạo từ đề cương biên tập, đang chờ rà soát chuyên môn. Các trích dẫn pháp luật cụ thể (số điều, tên văn bản) sẽ được bổ sung trong các đợt cập nhật tới. Thông tin trên website chỉ có giá trị tham khảo, không thay thế cho ý kiến tư vấn pháp lý cá nhân và không làm phát sinh quan hệ tư vấn giữa luật sư và khách hàng. Công ty Luật Apolo Lawyers không chịu trách nhiệm cho việc áp dụng nội dung này vào tình huống cụ thể.',
-  en: 'AI-drafted from an editorial outline, pending qualified-lawyer review. Specific statutory citations (article numbers and instrument designations) will be added in subsequent revisions. The information on this website is provided for reference purposes only, does not constitute legal advice, and does not create an attorney-client relationship. Apolo Lawyers disclaims liability for the application of this content to any specific situation.',
+  vi: 'Bản thảo do AI khởi tạo từ đề cương biên tập, đang chờ rà soát chuyên môn. Các trích dẫn pháp luật cụ thể (số điều, tên văn bản) sẽ được bổ sung trong các đợt cập nhật tới. Thông tin trên website chỉ có giá trị tham khảo, không thay thế cho ý kiến tư vấn pháp lý cá nhân và không làm phát sinh quan hệ tư vấn giữa luật sư và khách hàng. Công ty Luật Jurion & Partners không chịu trách nhiệm cho việc áp dụng nội dung này vào tình huống cụ thể.',
+  en: 'AI-drafted from an editorial outline, pending qualified-lawyer review. Specific statutory citations (article numbers and instrument designations) will be added in subsequent revisions. The information on this website is provided for reference purposes only, does not constitute legal advice, and does not create an attorney-client relationship. Jurion & Partners disclaims liability for the application of this content to any specific situation.',
 }

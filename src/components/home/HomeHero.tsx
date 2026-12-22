@@ -116,7 +116,13 @@ export function HomeHero(p: HomeHeroProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: EASE, delay: 0.4 }}
-              className="mt-11 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/15 bg-white/10 sm:grid-cols-4"
+              // Four stats as in July; while no entry is published only the
+              // structural two remain, at the same cell width as the July four.
+              className={
+                p.stats.length >= 4
+                  ? 'mt-11 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/15 bg-white/10 sm:grid-cols-4'
+                  : 'mt-11 grid max-w-72 grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/15 bg-white/10'
+              }
             >
               {p.stats.map((s) => (
                 <div key={s.label} className="bg-[var(--color-navy-900)]/50 px-4 py-5 text-center backdrop-blur">

@@ -1,16 +1,24 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL, CATEGORIES } from '@/lib/site'
 import { getPayload } from '@/lib/payload'
+import { getPublishedCounts } from '@/lib/published'
 
-export const revalidate = 3600
+// Read from the Worker's D1 per request: there is no build-time database, and
+// only published records are listed (drafts are not public).
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
+  const { posts } = await getPublishedCounts()
 
   const staticPaths = [
     { path: '/', changeFrequency: 'weekly' as const, priority: 1.0 },
-    { path: '/blog', changeFrequency: 'daily' as const, priority: 0.9 },
+    // The commentary list is listed (and linked) only while it has posts.
+    ...(posts > 0 ? [{ path: '/blog', changeFrequency: 'daily' as const, priority: 0.9 }] : []),
     { path: '/updates', changeFrequency: 'daily' as const, priority: 0.9 },
+    { path: '/about', changeFrequency: 'monthly' as const, priority: 0.5 },
+    { path: '/contact', changeFrequency: 'yearly' as const, priority: 0.4 },
+    { path: '/privacy-policy', changeFrequency: 'yearly' as const, priority: 0.2 },
     // /glossary is a 308 redirect → /updates; excluded from sitemap so crawlers
     // don't waste budget chasing the bounce.
     ...CATEGORIES.map((c) => ({
@@ -42,6 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const articles = await payload.find({
       collection: 'articles',
+      overrideAccess: false,
+      user: null,
       locale: 'vi',
       limit: 1000,
       where: { status: { equals: 'published' } },
@@ -67,6 +77,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const blogPosts = await payload.find({
       collection: 'blog-posts',
+      overrideAccess: false,
+      user: null,
       locale: 'vi',
       limit: 500,
       where: { status: { equals: 'published' } },

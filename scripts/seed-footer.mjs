@@ -3,7 +3,7 @@
  * content so editors see real values to edit in the CMS (Globals → Footer).
  * SiteFooter falls back to constants for any blank field, so this is optional —
  * it just pre-populates. Phone + ecosystem links are intentionally left blank:
- * the footer renders them per-locale (the vi→apolo.com.vn / en→apololawyers.com
+ * the footer renders them per-locale (the vi→jurion.com.vn / en→jurionpartners.com
  * cross-link rule can't be stored with a single shared href).
  *
  * Reads admin creds from .env. Run against a local `next start`. */
@@ -17,21 +17,21 @@ const VI = {
   description:
     'Thông tin trên website chỉ có giá trị tham khảo, không thay thế cho ý kiến tư vấn pháp lý và không làm phát sinh quan hệ tư vấn giữa luật sư và khách hàng.',
   contactBlock: {
-    organizationName: 'Công ty Luật Apolo Lawyers',
-    address1: '108 Trần Đình Xu, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh',
-    email: 'contact@apolo.com.vn',
+    organizationName: 'Công ty Luật Jurion & Partners',
+    address1: '108 Trần Đình Xu, Phường Cầu Ông Lãnh, Thành phố Hồ Chí Minh, Việt Nam',
+    email: 'contact@jurion.com.vn',
   },
-  copyright: '© 2026 law.org.vn · Công ty Luật Apolo Lawyers',
+  copyright: '© 2026 law.org.vn · Công ty Luật Jurion & Partners',
 }
 const EN = {
   description:
     'The information on this website is provided for reference purposes only, does not constitute legal advice, and does not create an attorney client relationship.',
   contactBlock: {
-    organizationName: 'APOLO LAWYERS - Solicitors & Litigators',
-    address1: '108 Tran Dinh Xu Street, Cau Ong Lanh Ward, Ho Chi Minh City, Vietnam',
-    email: 'contact@apolo.com.vn',
+    organizationName: 'Jurion & Partners',
+    address1: '108 Tran Dinh Xu, Cau Ong Lanh Ward, Ho Chi Minh City, Vietnam',
+    email: 'contact@jurionpartners.com',
   },
-  copyright: '© 2026 law.org.vn · APOLO LAWYERS - Solicitors & Litigators',
+  copyright: '© 2026 law.org.vn · Jurion & Partners',
 }
 
 const login = await fetch(`${SITE}/api/users/login`, {

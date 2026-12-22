@@ -13,16 +13,21 @@ interface MobileMenuProps {
   topicsLabel: string
   topics: NavLink[]
   links: NavLink[]
+  /** Width from which the header shows the desktop nav (and this menu hides):
+   *  'lg' = 1024px as in July; 'wide' = 1160px, when the nav carries
+   *  "Bình luận" and is too wide for 1024–1159px beside the logo. */
+  desktopFrom: 'lg' | 'wide'
 }
 
-/* Mobile navigation drawer (lg:hidden). The desktop <nav> is hidden below the
- * lg breakpoint; without this, mobile users had no way to reach Topics / Blog /
- * Updates / FAQ. Hamburger toggles a slide-down panel.
+/* Mobile navigation drawer, hidden from the width at which the desktop <nav>
+ * appears (see desktopFrom). Without it, narrow screens had no way to reach
+ * Topics / Updates / FAQ / About. Hamburger toggles a slide-down panel.
  *
  * The overlay is PORTALED to document.body: the <header> uses backdrop-blur,
  * which makes it the containing block for position:fixed descendants — without
  * the portal the "fixed inset-0" drawer would be clipped to the 64px header. */
-export function MobileMenu({ topicsLabel, topics, links }: MobileMenuProps) {
+export function MobileMenu({ topicsLabel, topics, links, desktopFrom }: MobileMenuProps) {
+  const hideFrom = desktopFrom === 'lg' ? 'lg:hidden' : 'min-[1160px]:hidden'
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
 
@@ -44,7 +49,7 @@ export function MobileMenu({ topicsLabel, topics, links }: MobileMenuProps) {
   }, [open])
 
   return (
-    <div className="lg:hidden">
+    <div className={hideFrom}>
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -60,7 +65,7 @@ export function MobileMenu({ topicsLabel, topics, links }: MobileMenuProps) {
       </button>
 
       {mounted && open && createPortal(
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+        <div className={`fixed inset-0 z-50 ${hideFrom}`} role="dialog" aria-modal="true">
           <div
             className="absolute inset-0 bg-[var(--color-navy-900,#0d1526)]/60 backdrop-blur-sm"
             onClick={() => setOpen(false)}
