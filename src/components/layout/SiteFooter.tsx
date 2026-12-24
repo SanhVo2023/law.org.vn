@@ -31,6 +31,14 @@ const PinIcon = () => (
 const PhoneIcon = () => (
   <svg {...ico} width="15" height="15"><path d="M5 4h3.2l1.4 4-2 1.4a11 11 0 0 0 5 5l1.4-2 4 1.4V19a2 2 0 0 1-2.1 2A16 16 0 0 1 3.9 6.1 2 2 0 0 1 5 4Z" /></svg>
 )
+const ChatIcon = () => (
+  <svg {...ico} width="15" height="15"><path d="M21 12c0 4.4-4 8-9 8a9.8 9.8 0 0 1-3-.5L4 21l1.3-3.6A7.6 7.6 0 0 1 3 12c0-4.4 4-8 9-8s9 3.6 9 8Z" /></svg>
+)
+
+/** Zalo OA and WhatsApp, shared lines of the Jurion & Partners standard (24/11/2026). */
+const ZALO_OA_URL = 'https://zalo.me/128393222682996881'
+const WHATSAPP_URL = 'https://wa.me/84979053086'
+
 const MailIcon = () => (
   <svg {...ico} width="15" height="15"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7.5 8 5 8-5" /></svg>
 )
@@ -43,7 +51,7 @@ function toTel(label: string) {
   return '+' + digits
 }
 
-/** "Label: n1 · n2". Each number and its separator stay glued (whitespace-nowrap)
+/** "Label: n1 | n2" (separator per the 24/11/2026 standard). Each number and its separator stay glued (whitespace-nowrap)
  *  so a phone number never splits across two lines. */
 function PhoneList({ label, phones }: { label: string; phones: ReadonlyArray<ContactPhone> }) {
   return (
@@ -55,7 +63,7 @@ function PhoneList({ label, phones }: { label: string; phones: ReadonlyArray<Con
             <a href={`tel:${p.tel}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
               {p.label}
             </a>
-            {i < phones.length - 1 ? <span className="ml-1.5 text-[var(--fg-muted)]">·</span> : null}
+            {i < phones.length - 1 ? <span className="ml-1.5 text-[var(--fg-muted)]">|</span> : null}
           </span>
           {i < phones.length - 1 ? ' ' : null}
         </span>
@@ -271,13 +279,24 @@ export async function SiteFooter() {
               carries its own navy ground, which showed as a box on the
               near-black dark-theme footer (checked 23/12). */}
           <div className="lg:col-span-5">
+            {/* 24/12/2026: light theme keeps file 06; dark theme shows the 01/04/05
+                artwork (transparent web file from jurion.com.vn's own footer logo). */}
             <Image
               src="/asset/jurion/jurion-logo-transparent.webp"
               width={720}
               height={184}
               alt="Jurion & Partners"
               unoptimized
-              className="footer-logo footer-logo--light"
+              className="logo-on-light footer-logo footer-logo--light"
+            />
+            <Image
+              src="/asset/jurion/jurion-logo-dark.webp"
+              width={932}
+              height={233}
+              alt=""
+              aria-hidden
+              unoptimized
+              className="logo-on-dark footer-logo footer-logo--light"
             />
             <h4 className="font-heading text-base font-bold leading-snug text-[var(--fg)]">
               {orgName}
@@ -311,6 +330,25 @@ export async function SiteFooter() {
                   <span className="text-[var(--fg-muted)]">{contact.labels.email}:</span>{' '}
                   <a href={`mailto:${email}`} className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
                     {email}
+                  </a>
+                </span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                  <ChatIcon />
+                </span>
+                <a href={ZALO_OA_URL} target="_blank" rel="noopener noreferrer" className="leading-relaxed text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
+                  Zalo OA
+                </a>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 text-[var(--color-gold-500)] shrink-0">
+                  <ChatIcon />
+                </span>
+                <span className="leading-relaxed">
+                  <span className="text-[var(--fg-muted)]">WhatsApp:</span>{' '}
+                  <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-[var(--fg)] hover:text-[var(--color-gold-500)] transition">
+                    {isEn ? '(+84) 979 053 086' : '0979 053 086'}
                   </a>
                 </span>
               </div>

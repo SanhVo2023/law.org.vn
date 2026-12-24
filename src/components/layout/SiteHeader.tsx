@@ -39,9 +39,10 @@ export async function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-[var(--rule)] bg-[var(--bg)]/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 md:px-6">
-        {/* Official Jurion & Partners logo (file 06, transparent; the same file in
-            both themes) before the site's own wordmark. Below 640px the logo sits
-            above the wordmark so the bar keeps room for VI/EN, theme and menu. */}
+        {/* Official Jurion & Partners logo before the site's own wordmark. Light
+            theme: file 06 (transparent, for white grounds). Dark theme: Official Jurion & Partners logo for dark grounds (24/12/2026): the 01/04/05 artwork as a transparent web file, taken from jurion.com.vn's own web logo (its footer logo file, the same artwork as its dark header) (Mr Hiển, 22/11: "Bố trí logo tương tự website jurion.com.vn"; 01 navy, 04 black, 05 light navy). Margin trimmed only.
+            Below 640px the logo sits above the wordmark so the bar keeps room for
+            VI/EN, theme and menu. */}
         <Link href="/" className="group flex shrink-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2.5">
           <Image
             src="/asset/jurion/jurion-logo-transparent.webp"
@@ -50,7 +51,17 @@ export async function SiteHeader() {
             alt="Jurion & Partners"
             priority
             unoptimized
-            className={compact ? 'header-logo header-logo--nav-lg block w-auto' : 'header-logo block w-auto'}
+            className={compact ? 'logo-on-light header-logo header-logo--nav-lg block w-auto' : 'logo-on-light header-logo block w-auto'}
+          />
+          <Image
+            src="/asset/jurion/jurion-logo-dark.webp"
+            width={932}
+            height={233}
+            alt=""
+            aria-hidden
+            priority
+            unoptimized
+            className={compact ? 'logo-on-dark header-logo header-logo--nav-lg block w-auto' : 'logo-on-dark header-logo block w-auto'}
           />
           <span aria-hidden className="hidden h-6 w-px bg-[var(--rule-strong)] sm:block" />
           <span className="flex flex-col gap-1">

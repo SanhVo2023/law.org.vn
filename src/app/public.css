@@ -365,4 +365,8 @@
    26px either side at 1024px). */
 @media (min-width: 1024px) and (max-width: 1159.98px) { .header-logo--nav-lg { height: 22px; } }
 .footer-logo { display: block; width: auto; max-width: 100%; margin-bottom: 1.25rem; }
+/* Logo per theme (24/12/2026): file 06 on the light paper ground, the 01/04/05
+   artwork on the dark ground. :root.dark is set before paint by ThemeScript. */
+:root:not(.dark) .logo-on-dark { display: none !important; }
+:root.dark .logo-on-light { display: none !important; }
 .footer-logo--light { height: 48px; }

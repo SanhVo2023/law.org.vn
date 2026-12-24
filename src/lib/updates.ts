@@ -3,7 +3,7 @@
  * literal translation of the title only; no editorial summary is added.
  *
  * `sourceUrl` is optional: when populated it MUST point to a government source (host matches
- * *.gov.vn or vbpl.vn). Third-party publisher links are not permitted on this site.
+ * *.gov.vn, vbpl.vn or chinhphu.vn, the Government's own portal). Third-party publisher links are not permitted on this site.
  *
  * To refresh: re-run scripts/refresh-updates.mjs (TODO) or update this list manually with
  * verified vbpl.vn URLs.
@@ -72,7 +72,10 @@ export function getAreaLabel(area: string, locale: 'vi' | 'en') {
 }
 
 /* SEED CORPUS — recent Vietnamese legal instruments. Titles verbatim; do not paraphrase.
- * sourceUrl deliberately omitted pending verified vbpl.vn URL resolution. */
+ * 24/12/2026: every entry checked against an official or reputable source. issuedDate is the
+ * signing date ("Ngày ban hành"), not the portal posting date: 103/2026/NĐ-CP (31/03, was 25/04),
+ * 20/2026/TT-BGDĐT (31/03, was 01/04) and 06/2026/TT-BYT (02/04, was 01/04) were corrected.
+ * sourceUrl is set only where the Government portal page was fetched and names the document. */
 export const LEGAL_UPDATES: LegalUpdate[] = [
   {
     id: 'nd-103-2026',
@@ -82,9 +85,10 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
       vi: 'Nghị định 103/2026/NĐ-CP quy định về đầu tư ra nước ngoài',
       en: 'Decree 103/2026/NĐ-CP on outbound investment',
     },
-    issuedDate: '2026-04-25',
+    issuedDate: '2026-03-31',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'investment',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217521',
   },
   {
     id: 'nq-113-2026',
@@ -97,6 +101,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-25',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'insurance',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217937',
   },
   {
     id: 'ct-09-bct-2026',
@@ -133,6 +138,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-24',
     issuingBody: { vi: 'Bộ Giáo dục và Đào tạo', en: 'Ministry of Education and Training' },
     area: 'education',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217950',
   },
   {
     id: 'cv-15662-chq-2026',
@@ -143,7 +149,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
       en: 'Official letter 15662/CHQ-GSQL (2026) on intellectual-property and labelling difficulties',
     },
     issuedDate: '2026-04-24',
-    issuingBody: { vi: 'Cục Hải quan', en: 'General Department of Customs' },
+    issuingBody: { vi: 'Cục Hải quan', en: 'Customs Department' },
     area: 'ip',
   },
   {
@@ -169,6 +175,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-23',
     issuingBody: { vi: 'Thủ tướng Chính phủ', en: 'Prime Minister' },
     area: 'finance',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217901',
   },
   {
     id: 'cv-2137-bgddt-2026',
@@ -205,6 +212,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-22',
     issuingBody: { vi: 'Thủ tướng Chính phủ', en: 'Prime Minister' },
     area: 'it',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217893',
   },
   {
     id: 'ct-3952-bnnmt-2026',
@@ -229,6 +237,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-21',
     issuingBody: { vi: 'Thủ tướng Chính phủ', en: 'Prime Minister' },
     area: 'environment',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217882',
   },
   {
     id: 'qcvn-31-2026',
@@ -265,6 +274,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-07',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'construction',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217605',
   },
   {
     id: 'nq-16-2026',
@@ -277,6 +287,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-04-07',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'investment',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217648',
   },
   {
     id: 'tt-20-bgddt-2026',
@@ -286,9 +297,10 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
       vi: 'Thông tư 20/2026/TT-BGDĐT quy định kiểm định chất lượng cơ sở giáo dục đại học',
       en: 'Circular 20/2026/TT-BGDĐT on quality accreditation of higher-education institutions',
     },
-    issuedDate: '2026-04-01',
+    issuedDate: '2026-03-31',
     issuingBody: { vi: 'Bộ Giáo dục và Đào tạo', en: 'Ministry of Education and Training' },
     area: 'education',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217680',
   },
   {
     id: 'tt-06-byt-2026',
@@ -298,9 +310,10 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
       vi: 'Thông tư 06/2026/TT-BYT mã hóa bệnh tật theo ICD-10',
       en: 'Circular 06/2026/TT-BYT on disease-coding under ICD-10',
     },
-    issuedDate: '2026-04-01',
+    issuedDate: '2026-04-02',
     issuingBody: { vi: 'Bộ Y tế', en: 'Ministry of Health' },
     area: 'health',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217536',
   },
   {
     id: 'nd-89-2026',
@@ -313,6 +326,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-03-30',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'transport',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217357',
   },
   {
     id: 'nd-94-2026',
@@ -325,6 +339,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-03-31',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'transport',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217390',
   },
   {
     id: 'nd-96-2026',
@@ -337,6 +352,7 @@ export const LEGAL_UPDATES: LegalUpdate[] = [
     issuedDate: '2026-03-31',
     issuingBody: { vi: 'Chính phủ', en: 'Government' },
     area: 'investment',
+    sourceUrl: 'https://chinhphu.vn/?pageid=27160&docid=217407',
   },
 ]
 

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { getPayload } from '@/lib/payload'
 import { assertDb } from '@/lib/db-check'
-import { CATEGORIES, CLUSTER_INTROS } from '@/lib/site'
+import { CATEGORIES, CLUSTER_INTROS, CONTACT_VN, CONTACT_EN } from '@/lib/site'
 import type { Locale } from '@/i18n/routing'
 import { buildPageMetadata, buildBreadcrumbJsonLd } from '@/lib/metadata'
 import { JsonLd } from '@/components/JsonLd'
@@ -18,6 +18,48 @@ import { getPublishedCounts } from '@/lib/published'
 import { CLUSTER_HERO, ARTICLE_IMAGE, images, imgAlt } from '@/lib/images'
 
 type Params = Promise<{ locale: string }>
+
+const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://law.org.vn').replace(/\/$/, '')
+
+function buildSiteJsonLd(lng: 'vi' | 'en') {
+  const c = lng === 'en' ? CONTACT_EN : CONTACT_VN
+  const office = (b: typeof c.headOffice) => ({
+    '@type': 'PostalAddress',
+    streetAddress: b.addressLine,
+    addressLocality: lng === 'en' ? 'Ho Chi Minh City' : 'Thành phố Hồ Chí Minh',
+    addressCountry: 'VN',
+  })
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_ORIGIN}/#website`,
+        url: lng === 'en' ? `${SITE_ORIGIN}/en` : SITE_ORIGIN,
+        name: 'law.org.vn',
+        inLanguage: lng === 'en' ? 'en-US' : 'vi-VN',
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'LegalService',
+        '@id': `${SITE_ORIGIN}/#organization`,
+        name: c.shortName,
+        legalName: c.companyName,
+        url: lng === 'en' ? 'https://jurionpartners.com' : 'https://jurion.com.vn',
+        logo: `${SITE_ORIGIN}/asset/jurion/jurion-logo-transparent.png`,
+        email: c.email,
+        telephone: c.consultation.tel,
+        address: office(c.headOffice),
+        department: {
+          '@type': 'LegalService',
+          name: c.branch.name,
+          address: office(c.branch),
+          telephone: c.branch.phones[0]?.tel,
+        },
+      },
+    ],
+  }
+}
 
 export const revalidate = 3600
 
@@ -112,6 +154,9 @@ export default async function HomePage({ params }: { params: Params }) {
       <JsonLd
         data={buildBreadcrumbJsonLd([{ name: t('site.name'), path: locale === 'vi' ? '/' : '/en' }])}
       />
+      {/* 24/12/2026: WebSite + publisher Organization (facts from lib/site.ts,
+          the Jurion & Partners standard of 24/11/2026; nothing new). */}
+      <JsonLd data={buildSiteJsonLd(lng === 'en' ? 'en' : 'vi')} />
 
       <HomeHero
         eyebrow={t('home.heroEyebrow')}
