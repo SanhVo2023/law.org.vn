@@ -125,11 +125,11 @@ export const images = {
     altVi: 'Cuốn Hiến pháp Việt Nam — cụm Quyền công dân',
   },
   heroClusterTerminology: {
-    src: '/images/legacy/hero-cluster-terminology-9714da42.webp',
+    src: '/images/gen/hero-cluster-terminology-20261226.webp',
     width: 1376,
     height: 768,
-    alt: 'Vietnamese legal dictionary — terminology cluster',
-    altVi: 'Từ điển pháp lý Việt Nam — cụm Thuật ngữ',
+    alt: 'A row of bound legal volumes under a brass lamp — terminology cluster',
+    altVi: 'Dãy sách pháp lý đóng bìa dưới đèn đồng — cụm Thuật ngữ',
   },
   heroClusterFaq: {
     src: '/images/legacy/hero-cluster-faq-9be638c0.webp',
@@ -186,11 +186,11 @@ export const images = {
     altVi: 'Cái bắt tay hòa giải qua bàn làm việc',
   },
   articleStatutesOfLimitation: {
-    src: '/images/legacy/article-statutes-of-limitation-39bbe03c.webp',
+    src: '/images/gen/article-statutes-of-limitation-20261226.webp',
     width: 1200,
     height: 896,
-    alt: 'Hourglass on legal document',
-    altVi: 'Đồng hồ cát đặt trên văn bản pháp lý',
+    alt: 'Hourglass on a dark wooden desk',
+    altVi: 'Đồng hồ cát trên bàn gỗ sẫm',
   },
   articleNotarization: {
     src: '/images/legacy/article-notarization-22b5e3df.webp',
@@ -231,11 +231,11 @@ export const images = {
 
   // Blog featured photographs (8 — editorial-photo, 16:9)
   blogReadingDecree: {
-    src: '/images/legacy/blog-reading-decree-c96b8491.webp',
+    src: '/images/gen/blog-reading-decree-20261226.webp',
     width: 1376,
     height: 768,
-    alt: 'Open Vietnamese legal document on a dark wood desk under a brass lamp',
-    altVi: 'Văn bản pháp luật Việt Nam mở trên bàn gỗ sẫm dưới ánh đèn đồng',
+    alt: 'A bound legal volume, glasses and pen on a dark wood desk under a brass lamp',
+    altVi: 'Sách luật, kính và bút trên bàn gỗ sẫm dưới ánh đèn đồng',
   },
   blogPdplSaas: {
     src: '/images/legacy/blog-pdpl-saas-eb4440f9.webp',
